@@ -49,7 +49,7 @@ function WardPicker({ wards, value, onChange, disabled }) {
 
 export default function Checkout() {
   const { user, profile, loading } = useAuth()
-  const { items, subtotal, clear } = useCart()
+  const { items, subtotal, clear, refresh } = useCart()
   const toast = useToast()
   const nav = useNavigate()
   const units = useUnits()
@@ -67,6 +67,9 @@ export default function Checkout() {
       address: f.address || profile.address || '', province: f.province || profile.province || '', ward: f.ward || profile.ward || '',
     }))
   }, [profile])
+
+  // Lấy giá và tồn kho mới nhất trước khi khách đặt
+  useEffect(() => { refresh().then((c) => { if (c.length) toast(`Giỏ hàng đã cập nhật: ${c.join('; ')}`) }) }, []) // eslint-disable-line
 
   const ship = subtotal >= SHOP.freeShipFrom ? 0 : SHOP.shippingFee
   const wards = useMemo(() => units?.find((p) => p.n === form.province)?.w || [], [units, form.province])
@@ -145,7 +148,12 @@ export default function Checkout() {
       p_coupon: coupon?.code || null, p_province: form.province, p_ward: form.ward,
     })
     setBusy(false)
-    if (error) return toast(errMsg(error), 'error')
+    if (error) {
+      toast(errMsg(error), 'error')
+      // Có thể giá hoặc tồn kho vừa thay đổi: cập nhật lại giỏ cho khách thấy
+      refresh().then((c) => { if (c.length) toast(`Giỏ hàng đã cập nhật: ${c.join('; ')}`) })
+      return
+    }
     clear()
     setDone(data)
     window.scrollTo(0, 0)

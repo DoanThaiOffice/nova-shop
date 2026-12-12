@@ -1,11 +1,15 @@
+import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useToast } from '../lib/toast'
 import { useCart } from '../lib/cart'
 import { vnd } from '../lib/format'
 import { ProductImage, QtyInput, Empty } from '../components/UI'
 import { SHOP } from '../config'
 
 export default function Cart() {
-  const { items, update, remove, subtotal } = useCart()
+  const { items, update, remove, subtotal, refresh } = useCart()
+  const toast = useToast()
+  useEffect(() => { refresh().then((c) => { if (c.length) toast(`Giỏ hàng đã cập nhật: ${c.join('; ')}`) }) }, []) // eslint-disable-line
   const nav = useNavigate()
   const ship = subtotal >= SHOP.freeShipFrom ? 0 : SHOP.shippingFee
 

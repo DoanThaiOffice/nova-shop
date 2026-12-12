@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { ORDER_STATUS } from '../config'
+import { img } from '../lib/format'
 
 export function Spinner({ page }) {
   return (
@@ -43,13 +44,11 @@ export function StatusBadge({ status }) {
   return <span className={`badge badge-${s.color}`}>{s.label}</span>
 }
 
-// Ảnh sản phẩm; chưa có ảnh thì hiện khối màu với chữ cái đầu
-const tones = ['#d9e4d3', '#efe1cc', '#dfe3ea', '#ead8d3', '#e4dcef', '#d6e6e4']
-export function ProductImage({ src, name = '', className = '' }) {
-  if (src) return <img className={`pimg ${className}`} src={src} alt={name} loading="lazy" />
-  const tone = tones[(name.length || 0) % tones.length]
+// Ảnh sản phẩm; chưa có ảnh thì hiện khối xám với chữ cái đầu
+export function ProductImage({ src, name = '', className = '', w = 800 }) {
+  if (src) return <img className={`pimg ${className}`} src={img(src, w)} alt={name} loading="lazy" />
   return (
-    <div className={`pimg pimg-placeholder ${className}`} style={{ background: tone }}>
+    <div className={`pimg pimg-placeholder ${className}`}>
       <span>{name.trim().charAt(0) || 'N'}</span>
     </div>
   )

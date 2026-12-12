@@ -18,3 +18,10 @@ export function slugify(str = '') {
 
 export const discountPercent = (price, compare) =>
   compare && compare > price ? Math.round((1 - price / compare) * 100) : 0
+
+// Thêm tham số resize cho ảnh Unsplash để tải nhanh hơn
+export function img(src, w = 800) {
+  if (!src) return src
+  if (src.includes('images.unsplash.com') && !src.includes('?')) return `${src}?w=${w}&q=75&auto=format&fit=crop`
+  return src
+}

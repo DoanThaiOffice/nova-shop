@@ -60,6 +60,7 @@ Nhân viên mới được cấp mặc định: xem đơn, cập nhật đơn, q
 2. Mở file `supabase/schema.sql`, copy toàn bộ, dán vào rồi bấm **Run**.
 3. Tạo query mới, dán file `supabase/grants.sql` (cấp quyền cho web đọc/ghi bảng) rồi bấm **Run**.
 4. Tạo query mới, dán file `supabase/seed.sql` (dữ liệu mẫu) rồi bấm **Run**.
+5. (Tùy chọn) Dán file `supabase/demo-images.sql` để gắn ảnh mẫu cho sản phẩm, danh mục và bảng tin.
 
 ### Bước 3: Điền khóa kết nối
 1. Supabase: **Project Settings** → **API** (hoặc **Data API**), copy **Project URL** và khóa **anon public**.
@@ -110,6 +111,7 @@ Bước này giúp link xác nhận email và link đặt lại mật khẩu m�
 
 ## Tùy chỉnh
 - Tên shop, hotline, địa chỉ, phí ship: `src/config.js`
+- Banner trang chủ, thông báo chạy trên đầu trang: `BANNERS` và `SHOP.announcements` trong `src/config.js`
 - Màu sắc và giao diện: các biến ở đầu file `src/styles.css`
 - Nếu đổi mức miễn phí ship, sửa cả trong hàm `place_order` ở `supabase/schema.sql` rồi chạy lại.
 

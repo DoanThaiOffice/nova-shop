@@ -17,7 +17,7 @@ const PRICE_RANGES = [
   { key: '350000-99999999', label: 'Trên 350K' },
 ]
 
-export default function Shop() {
+export default function Shop({ mode }) {
   const { slug } = useParams()
   const { categories } = useOutletContext()
   const [params, setParams] = useSearchParams()
@@ -35,22 +35,24 @@ export default function Shop() {
     const s = SORTS[sort] || SORTS.new
     let query = supabase
       .from('products')
-      .select('id, name, slug, price, compare_price, images, category_id, product_variants(color, size, stock)')
+      .select('id, name, slug, price, compare_price, images, category_id, product_variants(id, color, size, stock)')
       .eq('is_active', true)
       .order(s.col, { ascending: s.asc })
     if (category) query = query.eq('category_id', category.id)
+    if (mode === 'sale') query = query.not('compare_price', 'is', null)
     if (q) query = query.ilike('name', `%${q}%`)
     if (price) {
       const [min, max] = price.split('-').map(Number)
       query = query.gte('price', min).lt('price', max)
     }
     query.then(({ data }) => setProducts(data || []))
-  }, [slug, category, q, sort, price])
+  }, [slug, category, q, sort, price, mode])
 
   const shown = useMemo(() => {
     if (!products) return null
-    if (!size) return products
-    return products.filter((p) => p.product_variants?.some((v) => v.size === size && v.stock > 0))
+    let list = mode === 'sale' ? products.filter((p) => p.compare_price > p.price) : products
+    if (!size) return list
+    return list.filter((p) => p.product_variants?.some((v) => v.size === size && v.stock > 0))
   }, [products, size])
 
   const sizes = useMemo(() => {
@@ -67,13 +69,13 @@ export default function Shop() {
   }
 
   return (
-    <div className="container section">
+    <div className="container page">
       <div className="breadcrumb">
-        <Link to="/">Trang chủ</Link> / <Link to="/san-pham">Sản phẩm</Link>
-        {category && <> / <span>{category.name}</span></>}
+        <Link to="/">Trang chủ</Link><span>/</span><Link to="/san-pham">Sản phẩm</Link>
+        {category && <><span>/</span><span>{category.name}</span></>}
       </div>
       <div className="shop-head">
-        <h1>{q ? `Kết quả cho "${q}"` : category?.name || 'Tất cả sản phẩm'}</h1>
+        <h1>{q ? `Kết quả cho "${q}"` : category?.name || (mode === 'sale' ? 'Ưu đãi' : mode === 'new' ? 'Hàng mới' : 'Tất cả sản phẩm')}</h1>
         {shown && <span className="muted">{shown.length} sản phẩm</span>}
       </div>
 

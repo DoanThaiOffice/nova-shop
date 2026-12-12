@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { dateOnly } from '../lib/format'
+import { dateOnly, img } from '../lib/format'
 import { Spinner, Empty, ProductImage } from '../components/UI'
 
 export default function News() {
@@ -13,19 +13,17 @@ export default function News() {
   }, [])
 
   return (
-    <div className="container section">
+    <div className="container page">
       <h1>Bảng tin</h1>
       <p className="muted">Tin tức, khuyến mãi và chính sách mới nhất.</p>
       {posts === null ? <Spinner /> : posts.length === 0 ? <Empty title="Chưa có bài viết" /> : (
         <div className="grid-posts">
           {posts.map((p) => (
-            <Link to={`/bang-tin/${p.slug}`} key={p.id} className="post-card">
-              <ProductImage src={p.cover_url} name={p.title} />
-              <div className="post-card-body">
-                <span className="muted small">{dateOnly(p.created_at)}</span>
-                <h3>{p.title}</h3>
-                <p className="muted">{p.excerpt}</p>
-              </div>
+            <Link to={`/bang-tin/${p.slug}`} key={p.id} className="post">
+              <div className="post-img"><ProductImage src={p.cover_url} name={p.title} w={700} /></div>
+              <time className="muted small">{dateOnly(p.created_at)}</time>
+              <h3>{p.title}</h3>
+              <p className="muted">{p.excerpt}</p>
             </Link>
           ))}
         </div>
@@ -45,11 +43,11 @@ export function NewsDetail() {
   if (!p) return <Empty title="Không tìm thấy bài viết"><Link to="/bang-tin" className="btn btn-ghost">Về bảng tin</Link></Empty>
 
   return (
-    <article className="container section narrow article">
+    <article className="container page narrow article">
       <Link to="/bang-tin" className="link small">← Bảng tin</Link>
       <h1>{p.title}</h1>
       <p className="muted">{dateOnly(p.created_at)}</p>
-      {p.cover_url && <img className="article-cover" src={p.cover_url} alt={p.title} />}
+      {p.cover_url && <img className="article-cover" src={img(p.cover_url, 1400)} alt={p.title} />}
       {p.excerpt && <p className="lead">{p.excerpt}</p>}
       {(p.content || '').split('\n').map((line, i) => (line.trim() ? <p key={i}>{line}</p> : null))}
     </article>

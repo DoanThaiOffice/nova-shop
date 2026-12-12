@@ -15,6 +15,39 @@ export const SHOP = {
   address: '123 Đường ABC, Quận 1, TP. Hồ Chí Minh',
   freeShipFrom: 500000, // phải khớp với hàm place_order trong schema.sql
   shippingFee: 30000,
+  announcements: ['Miễn phí giao hàng cho đơn từ 500.000đ', 'Đổi trả miễn phí trong 60 ngày', 'Thanh toán khi nhận hàng'],
+}
+
+// Banner trang chủ (ảnh ngang, nên >= 1800px chiều rộng)
+export const BANNERS = [
+  {
+    image: 'https://images.unsplash.com/photo-1592728036073-d0ae31a18fdc',
+    title: 'Áo thun mặc mỗi ngày',
+    text: 'Cotton compact dày dặn, giữ form sau nhiều lần giặt.',
+    cta: 'Mua áo thun',
+    link: '/danh-muc/ao-thun',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1587249247014-079373c40427',
+    title: 'Chạy xa hơn, khô nhanh hơn',
+    text: 'Bộ đồ chạy bộ vải nhẹ, có túi khóa kéo đựng chìa khóa.',
+    cta: 'Xem đồ thể thao',
+    link: '/danh-muc/the-thao',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f',
+    title: 'Sơ mi cho ngày nắng',
+    text: 'Linen và Oxford thoáng mát, đi làm hay đi chơi đều hợp.',
+    cta: 'Xem áo sơ mi',
+    link: '/danh-muc/ao-so-mi',
+  },
+]
+
+// Màu hiển thị cho chấm màu sản phẩm (tên màu trong tồn kho -> mã màu)
+export const COLOR_HEX = {
+  'Đen': '#000000', 'Trắng': '#ffffff', 'Xanh rêu': '#55603f', 'Xám': '#9a9a9a', 'Be': '#d9c8a9',
+  'Xanh navy': '#1f2a44', 'Xanh dương': '#3a6ea5', 'Nâu': '#6b4a35', 'Đỏ': '#b3262b', 'Hồng': '#e7b6c0',
+  'Vàng': '#e8c547', 'Xanh lá': '#3f7d4e', 'Mặc định': '#c9c9c9',
 }
 
 // Danh sách quyền có thể cấp cho nhân viên

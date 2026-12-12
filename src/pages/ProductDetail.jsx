@@ -6,9 +6,22 @@ import { useToast } from '../lib/toast'
 import { vnd, discountPercent } from '../lib/format'
 import { Spinner, ProductImage, QtyInput, Empty } from '../components/UI'
 import ProductCard from '../components/ProductCard'
-import { SHOP } from '../config'
+import { SHOP, COLOR_HEX } from '../config'
 
 const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free']
+
+function Fold({ title, children, open: initial = false }) {
+  const [open, setOpen] = useState(initial)
+  return (
+    <div className={`fold ${open ? 'is-open' : ''}`}>
+      <button className="fold-head" onClick={() => setOpen(!open)} aria-expanded={open}>
+        {title}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d={open ? 'M5 12h14' : 'M12 5v14M5 12h14'} /></svg>
+      </button>
+      {open && <div className="fold-body">{children}</div>}
+    </div>
+  )
+}
 
 export default function ProductDetail() {
   const { slug } = useParams()
@@ -18,6 +31,7 @@ export default function ProductDetail() {
   const [color, setColor] = useState('')
   const [size, setSize] = useState('')
   const [qty, setQty] = useState(1)
+  const [sizeError, setSizeError] = useState(false)
   const { add } = useCart()
   const toast = useToast()
 
@@ -38,7 +52,7 @@ export default function ProductDetail() {
         setColor(firstInStock?.color || '')
         setSize('')
         if (data.category_id) {
-          supabase.from('products').select('id, name, slug, price, compare_price, images, product_variants(color, stock)')
+          supabase.from('products').select('id, name, slug, price, compare_price, images, product_variants(id, color, size, stock)')
             .eq('is_active', true).eq('category_id', data.category_id).neq('id', data.id).limit(4)
             .then(({ data: r }) => setRelated(r || []))
         }
@@ -54,14 +68,19 @@ export default function ProductDetail() {
   const variant = variants.find((v) => v.color === color && v.size === size)
   const stockOf = (s) => variants.find((v) => v.color === color && v.size === s)?.stock ?? 0
 
+  useEffect(() => {
+    if (sizes.length === 1) setSize(sizes[0])
+  }, [sizes])
+
   if (p === undefined) return <Spinner page />
-  if (p === null) return <Empty title="Không tìm thấy sản phẩm"><Link to="/san-pham" className="btn btn-ghost">Quay lại cửa hàng</Link></Empty>
+  if (p === null) return <div className="container page"><Empty title="Không tìm thấy sản phẩm"><Link to="/san-pham" className="btn btn-primary">Xem sản phẩm khác</Link></Empty></div>
 
   const off = discountPercent(p.price, p.compare_price)
   const images = p.images?.length ? p.images : [null]
+  const showColors = !(colors.length === 1 && colors[0] === 'Mặc định')
 
   const addToCart = () => {
-    if (!size) return toast('Vui lòng chọn size', 'error')
+    if (!size) { setSizeError(true); return toast('Vui lòng chọn size', 'error') }
     if (!variant || variant.stock <= 0) return toast('Phân loại này đã hết hàng', 'error')
     add({
       variant_id: variant.id, product_id: p.id, slug: p.slug, name: p.name, image: p.images?.[0] || null,
@@ -70,61 +89,64 @@ export default function ProductDetail() {
   }
 
   return (
-    <div className="container section">
-      <div className="breadcrumb">
-        <Link to="/">Trang chủ</Link> / {p.categories && <><Link to={`/danh-muc/${p.categories.slug}`}>{p.categories.name}</Link> / </>}
+    <div className="container page">
+      <nav className="breadcrumb" aria-label="Đường dẫn">
+        <Link to="/">Trang chủ</Link><span>/</span>
+        {p.categories && <><Link to={`/danh-muc/${p.categories.slug}`}>{p.categories.name}</Link><span>/</span></>}
         <span>{p.name}</span>
-      </div>
+      </nav>
 
       <div className="pd">
         <div className="pd-gallery">
-          <div className="pd-main"><ProductImage src={images[img]} name={p.name} /></div>
-          {images.length > 1 && (
-            <div className="pd-thumbs">
-              {images.map((src, i) => (
-                <button key={i} className={i === img ? 'active' : ''} onClick={() => setImg(i)}>
-                  <ProductImage src={src} name={p.name} />
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="pd-thumbs">
+            {images.length > 1 && images.map((src, i) => (
+              <button key={i} className={i === img ? 'is-active' : ''} onClick={() => setImg(i)} aria-label={`Ảnh ${i + 1}`}>
+                <ProductImage src={src} name={p.name} w={160} />
+              </button>
+            ))}
+          </div>
+          <div className="pd-main">
+            <ProductImage src={images[img]} name={p.name} w={1200} />
+            {off > 0 && <span className="tag tag-sale pd-tag">-{off}%</span>}
+          </div>
         </div>
 
         <div className="pd-info">
           <h1>{p.name}</h1>
           <div className="price price-lg">
-            <strong>{vnd(p.price)}</strong>
-            {off > 0 && <><s>{vnd(p.compare_price)}</s><span className="badge badge-red">-{off}%</span></>}
+            <strong className={off > 0 ? 'is-sale' : ''}>{vnd(p.price)}</strong>
+            {off > 0 && <s>{vnd(p.compare_price)}</s>}
           </div>
 
-          {colors.length > 0 && (
+          {showColors && colors.length > 0 && (
             <div className="opt">
               <div className="opt-label">Màu sắc: <b>{color}</b></div>
               <div className="opt-list">
                 {colors.map((c) => (
-                  <button key={c} className={`opt-btn ${c === color ? 'active' : ''}`} onClick={() => { setColor(c); setSize('') }}>{c}</button>
+                  <button key={c} className={`opt-swatch ${c === color ? 'is-active' : ''}`} onClick={() => { setColor(c); if (sizes.length > 1) setSize('') }}
+                    aria-label={c} aria-pressed={c === color} title={c}>
+                    <span style={{ background: COLOR_HEX[c] || '#c9c9c9' }} />
+                  </button>
                 ))}
               </div>
             </div>
           )}
 
           <div className="opt">
-            <div className="opt-label">Kích thước: <b>{size || 'Chọn size'}</b></div>
-            <div className="opt-list">
+            <div className="opt-label">
+              Kích thước: <b>{size || 'Chọn size'}</b>
+            </div>
+            <div className={`opt-list ${sizeError && !size ? 'has-error' : ''}`}>
               {sizes.map((s) => {
                 const st = stockOf(s)
                 return (
-                  <button key={s} disabled={st <= 0} className={`opt-btn size ${s === size ? 'active' : ''}`} onClick={() => setSize(s)}>
+                  <button key={s} disabled={st <= 0} className={`opt-size ${s === size ? 'is-active' : ''}`} onClick={() => { setSize(s); setSizeError(false) }} aria-pressed={s === size}>
                     {s}
                   </button>
                 )
               })}
             </div>
-            {variant && (
-              <div className={`small ${variant.stock < 5 ? 'text-danger' : 'muted'}`}>
-                {variant.stock > 0 ? `Còn ${variant.stock} sản phẩm` : 'Hết hàng'}
-              </div>
-            )}
+            {variant && variant.stock > 0 && variant.stock < 5 && <div className="small text-sale">Chỉ còn {variant.stock} sản phẩm</div>}
           </div>
 
           <div className="pd-buy">
@@ -133,21 +155,34 @@ export default function ProductDetail() {
           </div>
 
           <ul className="pd-perks">
-            <li>🚚 Miễn phí giao hàng cho đơn từ {vnd(SHOP.freeShipFrom)}</li>
-            <li>↺ Đổi trả trong 60 ngày</li>
-            <li>💵 Thanh toán khi nhận hàng</li>
+            <li><b>Miễn phí giao hàng</b> cho đơn từ {vnd(SHOP.freeShipFrom)}</li>
+            <li><b>Đổi trả trong 60 ngày</b>, đổi size miễn phí</li>
+            <li><b>Thanh toán khi nhận hàng</b>, được kiểm tra trước</li>
           </ul>
 
-          <div className="pd-desc">
-            <h3>Mô tả sản phẩm</h3>
+          <Fold title="Mô tả sản phẩm" open>
             {(p.description || 'Đang cập nhật.').split('\n').map((line, i) => <p key={i}>{line}</p>)}
-          </div>
+          </Fold>
+          <Fold title="Hướng dẫn chọn size">
+            <table className="size-table">
+              <thead><tr><th>Size</th><th>Chiều cao</th><th>Cân nặng</th></tr></thead>
+              <tbody>
+                <tr><td>S</td><td>1m55 – 1m65</td><td>48 – 57kg</td></tr>
+                <tr><td>M</td><td>1m65 – 1m72</td><td>57 – 66kg</td></tr>
+                <tr><td>L</td><td>1m72 – 1m78</td><td>66 – 75kg</td></tr>
+                <tr><td>XL</td><td>1m78 – 1m85</td><td>75 – 85kg</td></tr>
+              </tbody>
+            </table>
+          </Fold>
+          <Fold title="Giao hàng và đổi trả">
+            <p>Giao hàng toàn quốc trong 2 – 4 ngày. Đổi size, đổi màu trong 60 ngày khi sản phẩm còn tem mác và chưa qua giặt.</p>
+          </Fold>
         </div>
       </div>
 
       {related.length > 0 && (
-        <section className="section">
-          <div className="section-head"><h2>Có thể bạn cũng thích</h2></div>
+        <section className="block">
+          <div className="block-head"><h2>Sản phẩm tương tự</h2></div>
           <div className="grid-products">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div>
         </section>
       )}

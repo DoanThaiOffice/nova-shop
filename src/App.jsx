@@ -69,6 +69,8 @@ export default function App() {
         <Route element={<ShopLayout />}>
           <Route index element={<Home />} />
           <Route path="san-pham" element={<Shop />} />
+          <Route path="hang-moi" element={<Shop mode="new" />} />
+          <Route path="uu-dai" element={<Shop mode="sale" />} />
           <Route path="danh-muc/:slug" element={<Shop />} />
           <Route path="san-pham/:slug" element={<ProductDetail />} />
           <Route path="gio-hang" element={<Cart />} />

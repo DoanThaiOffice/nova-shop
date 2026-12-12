@@ -4,6 +4,8 @@ import { supabase, errMsg, uploadImage } from '../lib/supabase'
 import { useToast } from '../lib/toast'
 import { slugify } from '../lib/format'
 import { Spinner, Field } from '../components/UI'
+import { useAuth } from '../lib/auth'
+import { Ic, StockPill } from './ui'
 
 const EMPTY = { name: '', slug: '', category_id: '', price: '', compare_price: '', description: '', images: [], is_active: true, is_featured: false }
 
@@ -18,7 +20,8 @@ export default function ProductForm() {
   const [removed, setRemoved] = useState([])
   const [uploading, setUploading] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [bulk, setBulk] = useState({ colors: '', sizes: 'S, M, L, XL', stock: 10 })
+  const [bulk, setBulk] = useState({ colors: '', sizes: 'S, M, L, XL' })
+  const { can } = useAuth()
 
   useEffect(() => {
     supabase.from('categories').select('id, name').order('sort_order').then(({ data }) => setCats(data || []))
@@ -65,6 +68,7 @@ export default function ProductForm() {
   const setVar = (idx, k, v) => setVariants((vs) => vs.map((x, i) => (i === idx ? { ...x, [k]: v } : x)))
   const delVar = (idx) => {
     const v = variants[idx]
+    if (v.id && v.stock > 0 && !confirm(`Phân loại ${v.color} / ${v.size} còn ${v.stock} sản phẩm trong kho. Vẫn xóa?`)) return
     if (v.id) setRemoved((r) => [...r, v.id])
     setVariants((vs) => vs.filter((_, i) => i !== idx))
   }
@@ -75,7 +79,7 @@ export default function ProductForm() {
     const list = []
     for (const c of colors.length ? colors : ['Mặc định'])
       for (const s of sizes.length ? sizes : ['Free'])
-        if (!variants.some((v) => v.color === c && v.size === s)) list.push({ color: c, size: s, stock: Number(bulk.stock) || 0, sku: '' })
+        if (!variants.some((v) => v.color === c && v.size === s)) list.push({ color: c, size: s, stock: 0, sku: '' })
     setVariants((vs) => [...vs, ...list])
   }
 
@@ -110,10 +114,11 @@ export default function ProductForm() {
       if (error) toast(errMsg(error), 'error')
     }
     for (const v of variants) {
-      const row = { product_id: productId, color: v.color.trim() || 'Mặc định', size: v.size.trim() || 'Free', stock: Math.max(0, Number(v.stock) || 0), sku: v.sku || null }
+      // Tồn kho KHÔNG sửa ở đây: chỉ thay đổi qua trang Tồn kho (có ghi sổ kho)
+      const row = { product_id: productId, color: v.color.trim() || 'Mặc định', size: v.size.trim() || 'Free', sku: v.sku || null }
       const { error } = v.id
         ? await supabase.from('product_variants').update(row).eq('id', v.id)
-        : await supabase.from('product_variants').insert(row)
+        : await supabase.from('product_variants').insert({ ...row, stock: 0 })
       if (error) toast(`${row.color}/${row.size}: ${errMsg(error)}`, 'error')
     }
     setBusy(false)
@@ -126,7 +131,10 @@ export default function ProductForm() {
       <Link to="/admin/san-pham" className="link small">← Danh sách sản phẩm</Link>
       <div className="admin-head">
         <h1 className="admin-title">{isNew ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}</h1>
-        <button className="btn btn-primary" disabled={busy || uploading}>{busy ? 'Đang lưu...' : 'Lưu sản phẩm'}</button>
+        <div className="admin-head-actions">
+          <Link to="/admin/san-pham" className="btn btn-ghost">Hủy</Link>
+          <button className="btn btn-primary" disabled={busy || uploading}>{busy ? 'Đang lưu...' : 'Lưu sản phẩm'}</button>
+        </div>
       </div>
 
       <div className="checkout">
@@ -159,30 +167,33 @@ export default function ProductForm() {
           </div>
 
           <div className="card stack">
-            <h3>Phân loại & tồn kho</h3>
+            <div className="row-between">
+              <h3 style={{ margin: 0 }}>Phân loại (màu × size)</h3>
+              {!isNew && can('inventory.manage') && <Link to={`/admin/ton-kho?q=${encodeURIComponent(form.name)}`} className="btn btn-ghost btn-sm">{Ic.box} Nhập / xuất kho</Link>}
+            </div>
+            <p className="tiny muted" style={{ marginTop: -6 }}>Số lượng tồn kho được quản lý ở trang <b>Tồn kho</b> (có lưu lịch sử nhập, xuất). Phân loại mới tạo sẽ có tồn kho bằng 0.</p>
             <div className="bulk">
               <Field label="Màu (cách nhau dấu phẩy)"><input placeholder="Đen, Trắng" value={bulk.colors} onChange={(e) => setBulk({ ...bulk, colors: e.target.value })} /></Field>
               <Field label="Size"><input value={bulk.sizes} onChange={(e) => setBulk({ ...bulk, sizes: e.target.value })} /></Field>
-              <Field label="Tồn kho mỗi loại"><input type="number" value={bulk.stock} onChange={(e) => setBulk({ ...bulk, stock: e.target.value })} /></Field>
               <button type="button" className="btn btn-dark" onClick={genVariants}>Tạo nhanh</button>
             </div>
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th>Màu</th><th>Size</th><th>Tồn kho</th><th>SKU</th><th /></tr></thead>
+                <thead><tr><th>Màu</th><th>Size</th><th>Mã SKU</th><th>Tồn kho</th><th /></tr></thead>
                 <tbody>
                   {variants.map((v, i) => (
                     <tr key={v.id || `n${i}`}>
                       <td><input value={v.color} onChange={(e) => setVar(i, 'color', e.target.value)} /></td>
                       <td><input value={v.size} onChange={(e) => setVar(i, 'size', e.target.value)} className="w-80" /></td>
-                      <td><input type="number" min={0} value={v.stock} onChange={(e) => setVar(i, 'stock', e.target.value)} className="w-80" /></td>
-                      <td><input value={v.sku || ''} onChange={(e) => setVar(i, 'sku', e.target.value)} /></td>
-                      <td><button type="button" className="icon-btn" onClick={() => delVar(i)}>✕</button></td>
+                      <td><input value={v.sku || ''} onChange={(e) => setVar(i, 'sku', e.target.value)} placeholder="Không bắt buộc" /></td>
+                      <td>{v.id ? <StockPill n={v.stock} /> : <span className="tiny muted">Mới, tồn kho 0</span>}</td>
+                      <td><button type="button" className="ibtn ibtn-danger" onClick={() => delVar(i)} title="Xóa phân loại" aria-label="Xóa phân loại">{Ic.trash}</button></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={addVar}>+ Thêm 1 phân loại</button>
+            <div><button type="button" className="btn btn-ghost btn-sm" onClick={addVar}>{Ic.plus} Thêm 1 phân loại</button></div>
           </div>
         </div>
 

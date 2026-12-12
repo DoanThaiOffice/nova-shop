@@ -19,7 +19,7 @@ export default function AdminLayout() {
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
   const loc = useLocation()
-  useEffect(() => setOpen(false), [loc.pathname])
+  useEffect(() => { setOpen(false) }, [loc.pathname])
 
   const items = MENU.filter((m) => (m.admin ? isAdmin : !m.perm || can(m.perm)))
 

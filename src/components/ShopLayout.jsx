@@ -15,7 +15,7 @@ function Header({ categories }) {
   const nav = useNavigate()
   const loc = useLocation()
 
-  useEffect(() => setMenu(false), [loc.pathname])
+  useEffect(() => { setMenu(false) }, [loc.pathname])
 
   const search = (e) => {
     e.preventDefault()

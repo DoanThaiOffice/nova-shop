@@ -6,6 +6,7 @@ import { useToast } from '../lib/toast'
 import { vnd, dateTime } from '../lib/format'
 import { ORDER_STATUS, PAYMENT_METHODS } from '../config'
 import { Spinner, Field, ProductImage, Modal, Empty } from '../components/UI'
+import { Ic, IconBtn } from './ui'
 
 const EMPTY = { customer_name: '', phone: '', address: '', note: '', payment_method: 'cod', status: 'confirmed', shipping_fee: 0, staff_note: '' }
 
@@ -157,7 +158,7 @@ export default function OrderEdit() {
             <div className="card">
               <div className="row-between">
                 <h3>Sản phẩm</h3>
-                {editable && <button className="btn btn-ghost btn-sm" onClick={() => setAdding(true)}>+ Thêm sản phẩm</button>}
+                {editable && <button className="btn btn-ghost btn-sm" onClick={() => setAdding(true)}>{Ic.plus} Thêm sản phẩm</button>}
               </div>
               {o.order_items.length === 0 && <p className="muted">Chưa có sản phẩm.</p>}
               {o.order_items.map((i) => (
@@ -172,7 +173,7 @@ export default function OrderEdit() {
                       onBlur={(e) => Number(e.target.value) !== i.quantity && setQty(i, Number(e.target.value))} />
                   ) : <span>× {i.quantity}</span>}
                   <b className="w-amount">{vnd(i.price * i.quantity)}</b>
-                  {editable && <button className="icon-btn small" title="Bỏ" onClick={() => removeItem(i)}>✕</button>}
+                  {editable && <IconBtn icon={Ic.trash} label="Bỏ sản phẩm khỏi đơn" danger onClick={() => removeItem(i)} />}
                 </div>
               ))}
               <div className="row-between"><span>Tạm tính</span><span>{vnd(o.subtotal)}</span></div>

@@ -159,7 +159,7 @@ export default function ProductDetail() {
 
           <div className="pd-buy">
             <QtyInput value={qty} onChange={setQty} max={variant?.stock || 99} />
-            <button className="btn btn-primary btn-lg grow" onClick={addToCart}>Thêm vào giỏ hàng</button>
+            <button className="btn btn-primary btn-lg grow" onClick={addToCart}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>Thêm vào giỏ hàng</button>
             <HeartButton productId={p.id} className="pd-heart" />
           </div>
 

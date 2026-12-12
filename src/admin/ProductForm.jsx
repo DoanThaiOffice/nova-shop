@@ -155,13 +155,13 @@ export default function ProductForm() {
                   <div className="img-actions">
                     <button type="button" onClick={() => moveImage(i, -1)}>←</button>
                     <button type="button" onClick={() => moveImage(i, 1)}>→</button>
-                    <button type="button" onClick={() => setForm({ ...form, images: form.images.filter((x) => x !== src) })}>✕</button>
+                    <button type="button" onClick={() => setForm({ ...form, images: form.images.filter((x) => x !== src) })} aria-label="Xóa ảnh" title="Xóa ảnh"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M14 6 6 14" /></svg></button>
                   </div>
                 </div>
               ))}
               <label className="img-upload">
                 <input type="file" accept="image/*" multiple onChange={onFiles} hidden />
-                {uploading ? 'Đang tải...' : '+ Tải ảnh lên'}
+                {uploading ? 'Đang tải ảnh' : <>{Ic.image} Tải ảnh lên</>}
               </label>
             </div>
           </div>

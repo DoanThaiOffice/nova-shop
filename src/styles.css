@@ -1106,3 +1106,125 @@ a .stock-pill:hover { filter: brightness(.97); }
   .table-rich td.num > b { margin-left: auto; }
   .table-rich td.num > div { margin-left: 8px; }
 }
+
+/* =====================================================================
+   ADMIN: chuẩn hóa sau rà soát (font, nút, ô nhập, tiêu đề)
+   ===================================================================== */
+/* Tiêu đề: trang 24/700, khung 16/600 thống nhất */
+.admin .admin-title { font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; margin-bottom: 4px; }
+.admin .card h2, .admin .card h3, .admin .panel h3, .admin .panel-head h3, .admin .modal-head h3 { font-family: var(--body); font-size: 16px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 0; }
+.admin .card > h2:first-child, .admin .card > h3:first-child { margin-bottom: 16px; }
+
+/* Nhãn ô nhập: nhỏ gọn hơn, cùng màu */
+.admin .field { gap: 6px; }
+.admin .field-label { font-size: 13.5px; font-weight: 600; color: #262626; }
+.admin .field-hint { font-size: 12.5px; color: #737373; }
+.admin input, .admin select, .admin textarea { font-size: 14px; border-color: #dcdcda; }
+.admin input:not([type=checkbox]):not([type=radio]), .admin select { min-height: 40px; }
+.admin textarea { padding: 10px 12px; line-height: 1.5; }
+.admin input::placeholder, .admin textarea::placeholder { color: #a8a8a6; }
+.admin input:focus, .admin select:focus, .admin textarea:focus { border-color: #171717; box-shadow: 0 0 0 3px rgba(23, 23, 23, .08); }
+
+/* Ô tick trong form → công tắc giống bảng */
+.admin .check { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.admin .check input[type=checkbox] { appearance: none; -webkit-appearance: none; position: relative; width: 40px; height: 22px; flex: none; margin: 0; border-radius: 11px; background: #d4d4d4; cursor: pointer; transition: background .15s; }
+.admin .check input[type=checkbox]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .15s; }
+.admin .check input[type=checkbox]:checked { background: #16a34a; }
+.admin .check input[type=checkbox]:checked::after { transform: translateX(18px); }
+.admin .check input[type=checkbox]:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
+/* Ô chọn quyền nhân viên vẫn là checkbox thường */
+.admin .perm-grid .check input[type=checkbox], .admin .perm-list .check input[type=checkbox] { appearance: auto; -webkit-appearance: auto; width: 16px; height: 16px; border-radius: 4px; background: none; }
+.admin .perm-grid .check input[type=checkbox]::after, .admin .perm-list .check input[type=checkbox]::after { display: none; }
+
+/* Nút đóng hộp thoại */
+.modal-close { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 0; background: none; color: #525252; }
+.modal-close:hover { background: #f3f3f2; color: #171717; }
+.modal-close:focus-visible { outline: 2px solid #171717; outline-offset: 0; }
+
+/* Nút gửi ở cuối form / hộp thoại: cao 44px */
+.admin .modal form > .btn-primary:last-child, .admin .stack > .btn-primary:last-child, .admin .card form > .btn-primary:last-child { min-height: 44px; width: 100%; font-size: 15px; }
+
+/* Ô tải ảnh */
+.admin .img-upload { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #525252; font-weight: 600; font-size: 13px; border: 1.5px dashed #d4d4d2; border-radius: 12px; background: #fafaf9; transition: border-color .15s, background .15s; }
+.admin .img-upload:hover { border-color: #a3a3a1; background: #f5f5f4; }
+.admin .img-upload svg { width: 20px; height: 20px; }
+
+/* Thanh chọn khoảng thời gian ở Tổng quan */
+.admin-head .tabs-line { margin: 0; }
+.admin-head .tabs-line button { padding: 0 12px; }
+
+/* Nhãn: cùng chiều cao 24px */
+.admin .badge { min-height: 24px; display: inline-flex; align-items: center; padding: 0 9px; font-size: 12px; font-weight: 600; border-radius: 999px; }
+.admin .stock-pill { min-height: 24px; padding: 0 9px 0 8px; font-size: 12px; }
+.admin .pay-tag { min-height: 24px; display: inline-flex; align-items: center; padding: 0 8px; }
+.stock-list .stock-pill { flex: none; }
+
+/* =====================================================================
+   NÚT v5: dạng viên thuốc (bo tròn hai đầu), chữ đậm, viền rõ
+   Áp dụng cho cả cửa hàng và trang quản trị
+   ===================================================================== */
+.btn, .admin .btn { border-radius: 999px; font-weight: 700; letter-spacing: -.01em; }
+.btn-sm, .admin .btn-sm { border-radius: 999px; }
+.btn-lg, .admin .btn-lg { border-radius: 999px; font-size: 16px; }
+.btn svg { flex: none; }
+
+/* Nút chính: khối đen đặc */
+.btn-primary, .btn-dark, .admin .btn-primary, .admin .btn-dark { background: #111; color: #fff; border: 1.5px solid #111; box-shadow: none; }
+.btn-primary:hover:not(:disabled), .btn-dark:hover:not(:disabled), .admin .btn-primary:hover:not(:disabled), .admin .btn-dark:hover:not(:disabled) { background: #333; border-color: #333; }
+
+/* Nút phụ: viền đen 1.5px, nền trắng; rê chuột thì đảo màu nhẹ */
+.btn-ghost, .btn-outline, .admin .btn-ghost, .admin .btn-outline { background: #fff; color: #111; border: 1.5px solid #111; box-shadow: none; }
+.btn-ghost:hover:not(:disabled), .btn-outline:hover:not(:disabled), .admin .btn-ghost:hover:not(:disabled), .admin .btn-outline:hover:not(:disabled) { background: #f4f4f3; border-color: #111; }
+.admin .btn-ghost svg { color: currentColor; }
+.btn-danger-ghost, .admin .btn-danger-ghost { background: #fff; color: #c0281b; border: 1.5px solid #c0281b; box-shadow: none; }
+.btn-danger-ghost:hover:not(:disabled), .admin .btn-danger-ghost:hover:not(:disabled) { background: #fef3f2; border-color: #c0281b; }
+.btn-light { border-radius: 999px; }
+
+/* Chọn size, màu ở trang sản phẩm */
+.opt-size { border-radius: 999px !important; min-width: 64px; height: 44px; border: 1.5px solid #d4d4d4 !important; font-weight: 600; background: #fff; }
+.opt-size:hover:not(:disabled) { border-color: #111 !important; }
+.opt-size.is-active { border: 2px solid #111 !important; background: #fff !important; color: #111 !important; box-shadow: none; }
+.opt-swatch { border-radius: 999px !important; }
+
+/* Ô số lượng: một viên liền, nút − + tròn */
+.qty { border-radius: 999px !important; border: 1.5px solid #d4d4d4 !important; overflow: hidden; background: #fff; height: 52px; padding: 0 4px; align-items: center; }
+.qty button { border-radius: 999px; width: 40px; height: 40px; border: 0; background: none; font-size: 18px; }
+.qty button:hover { background: #f4f4f3; }
+.qty input { border: 0 !important; box-shadow: none !important; min-height: 0 !important; height: 40px; text-align: center; font-weight: 700; padding: 0; }
+.pd-heart { border-radius: 999px !important; }
+
+/* Thẻ sản phẩm: chọn size nhanh dạng viên */
+.pc-quick-sizes button { border-radius: 999px !important; font-weight: 600; }
+
+/* Bộ lọc (chips) ở trang cửa hàng */
+.chip { border-radius: 999px; font-weight: 600; }
+.chip.active { background: #111; border-color: #111; color: #fff; }
+
+/* ---- Trang quản trị ---- */
+.btn-group { border-radius: 999px; border: 1.5px solid #111; box-shadow: none; }
+.btn-group > button { font-weight: 700; }
+.btn-group > button + button { border-left: 1px solid #e5e5e3; }
+.btn-group > button:first-child { padding-left: 14px; }
+.btn-group > button:last-child { padding-right: 14px; }
+.btn-group > button:focus-visible { border-radius: 999px; }
+.table-rich .row-actions, .inv-table .row-actions { border-radius: 999px; border: 1px solid #e5e5e3; }
+.ibtn { border-radius: 999px; }
+.modal-close { border-radius: 999px; }
+.tabs-line, .seg-block { border-radius: 999px; }
+.tabs-line button, .seg-block button { border-radius: 999px; font-weight: 700; }
+.seg-tabs button { font-weight: 600; }
+.admin .searchbox input { border-radius: 999px; padding-left: 40px; }
+.admin .searchbox svg { left: 15px; }
+.admin .toolbar select { border-radius: 999px; padding-left: 16px; }
+.kpi-btn { border-radius: 12px; }
+@media (max-width: 720px) {
+  .inv-act .btn-group > button { padding: 0 8px; }
+}
+@media (max-width: 640px) {
+  .pd-buy { gap: 8px; align-items: center; }
+  .pd-buy .qty { height: 48px; flex: none; padding: 0 2px; }
+  .pd-buy .qty button { width: 34px; height: 34px; }
+  .pd-buy .qty input { width: 28px; }
+  .pd-buy .btn-lg { min-height: 48px; min-width: 0; padding: 0 14px; font-size: 15px; gap: 6px; }
+  .pd-buy .pd-heart { width: 48px; height: 48px; flex: none; }
+}

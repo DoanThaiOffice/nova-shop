@@ -6,6 +6,7 @@ import { vnd, dateTime } from '../lib/format'
 import { Spinner, StatusBadge } from '../components/UI'
 import { ORDER_STATUS } from '../config'
 import { AreaChart, BarList, StatusBar, shortVnd } from './Charts'
+import { StockPill } from './ui'
 
 const RANGES = [
   { days: 7, label: '7 ngày' },
@@ -62,7 +63,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!(can('inventory.manage') || can('products.manage'))) return
-    supabase.from('product_variants').select('id, color, size, stock, products(name)').lt('stock', 5).order('stock').limit(8)
+    supabase.from('product_variants').select('id, color, size, stock, products(name)').lt('stock', 10).order('stock').limit(8)
       .then(({ data }) => setLowStock(data || []))
   }, []) // eslint-disable-line
 
@@ -134,7 +135,7 @@ export default function Dashboard() {
           <p className="muted small">Xin chào {profile?.full_name || 'bạn'}, đây là tình hình cửa hàng {days} ngày qua.</p>
         </div>
         {can('orders.view') && (
-          <div className="seg" role="tablist" aria-label="Khoảng thời gian">
+          <div className="tabs-line" role="tablist" aria-label="Khoảng thời gian">
             {RANGES.map((r) => (
               <button key={r.days} role="tab" aria-selected={days === r.days} className={days === r.days ? 'is-active' : ''} onClick={() => setDays(r.days)}>{r.label}</button>
             ))}
@@ -190,12 +191,12 @@ export default function Dashboard() {
                   <h3>Sắp hết hàng</h3>
                   <Link to="/admin/ton-kho" className="link-under small">Tồn kho</Link>
                 </div>
-                {lowStock.length === 0 ? <p className="muted small">Không có mẫu nào dưới 5 sản phẩm.</p> : (
+                {lowStock.length === 0 ? <p className="muted small">Không có mẫu nào dưới 10 sản phẩm.</p> : (
                   <ul className="stock-list">
                     {lowStock.map((v) => (
                       <li key={v.id}>
                         <span className="grow">{v.products?.name}<span className="muted small"> · {v.color} / {v.size}</span></span>
-                        <span className={`badge ${v.stock === 0 ? 'badge-red' : 'badge-amber'}`}>{v.stock === 0 ? 'Hết hàng' : `Còn ${v.stock}`}</span>
+                        <StockPill n={v.stock} />
                       </li>
                     ))}
                   </ul>
@@ -237,7 +238,7 @@ export default function Dashboard() {
             {lowStock.map((v) => (
               <li key={v.id}>
                 <span className="grow">{v.products?.name}<span className="muted small"> · {v.color} / {v.size}</span></span>
-                <span className={`badge ${v.stock === 0 ? 'badge-red' : 'badge-amber'}`}>{v.stock === 0 ? 'Hết hàng' : `Còn ${v.stock}`}</span>
+                <StockPill n={v.stock} />
               </li>
             ))}
           </ul>

@@ -7,6 +7,7 @@ import { SHOP } from '../config'
 import { vnd, img } from '../lib/format'
 import { ProductImage, QtyInput } from './UI'
 import { useSocial } from '../lib/social'
+import Assistant from './Assistant'
 
 const Icon = {
   search: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>,
@@ -246,6 +247,7 @@ export default function ShopLayout() {
       </main>
       <Footer categories={categories} />
       <CartDrawer />
+      <Assistant />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { supabase } from './lib/supabase'
 import { AuthProvider } from './lib/auth'
 import { CartProvider } from './lib/cart'
 import { ToastProvider } from './lib/toast'
+import { SocialProvider } from './lib/social'
 import './styles.css'
 
 async function start() {
@@ -25,7 +26,9 @@ async function start() {
         <ToastProvider>
           <AuthProvider>
             <CartProvider>
-              <App />
+              <SocialProvider>
+                <App />
+              </SocialProvider>
             </CartProvider>
           </AuthProvider>
         </ToastProvider>

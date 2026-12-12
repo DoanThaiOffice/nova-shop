@@ -57,6 +57,8 @@ export const PERMISSIONS = [
   { key: 'orders.delete', label: 'Xóa đơn hàng' },
   { key: 'inventory.manage', label: 'Quản lý tồn kho' },
   { key: 'products.manage', label: 'Quản lý sản phẩm & danh mục' },
+  { key: 'coupons.manage', label: 'Quản lý mã giảm giá' },
+  { key: 'reviews.manage', label: 'Duyệt đánh giá sản phẩm' },
   { key: 'posts.manage', label: 'Quản lý bảng tin' },
   { key: 'customers.view', label: 'Xem danh sách khách hàng' },
 ]

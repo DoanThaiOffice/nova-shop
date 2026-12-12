@@ -13,6 +13,8 @@ const I = {
   stock: <svg {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>,
   news: <svg {...p}><path d="M4 4h13v16H6a2 2 0 0 1-2-2z" /><path d="M17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3" /></svg>,
   shield: <svg {...p}><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" /><path d="m9 12 2 2 4-4" /></svg>,
+  ticket: <svg {...p}><path d="M3 8a2 2 0 0 0 0 4v4a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4a2 2 0 0 1 0-4V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z" /><path d="M14 4v13" strokeDasharray="2 2" /></svg>,
+  star: <svg {...p}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>,
   external: <svg {...p}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>,
   menu: <svg {...p}><path d="M4 7h16M4 12h16M4 17h16" /></svg>,
   logout: <svg {...p}><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l4-4-4-4M14 12H4" /></svg>,
@@ -23,13 +25,17 @@ const GROUPS = [
   { title: 'Bán hàng', items: [
     { to: '/admin/don-hang', label: 'Đơn hàng', icon: I.orders, perm: 'orders.view' },
     { to: '/admin/khach-hang', label: 'Khách hàng', icon: I.users, perm: 'customers.view' },
+    { to: '/admin/ma-giam-gia', label: 'Mã giảm giá', icon: I.ticket, perm: 'coupons.manage' },
   ] },
   { title: 'Kho hàng', items: [
     { to: '/admin/san-pham', label: 'Sản phẩm', icon: I.box, perm: 'products.manage' },
     { to: '/admin/danh-muc', label: 'Danh mục', icon: I.tag, perm: 'products.manage' },
     { to: '/admin/ton-kho', label: 'Tồn kho', icon: I.stock, perm: 'inventory.manage' },
   ] },
-  { title: 'Nội dung', items: [{ to: '/admin/bang-tin', label: 'Bảng tin', icon: I.news, perm: 'posts.manage' }] },
+  { title: 'Nội dung', items: [
+    { to: '/admin/danh-gia', label: 'Đánh giá', icon: I.star, perm: 'reviews.manage' },
+    { to: '/admin/bang-tin', label: 'Bảng tin', icon: I.news, perm: 'posts.manage' },
+  ] },
   { title: 'Hệ thống', items: [{ to: '/admin/nhan-vien', label: 'Nhân viên & phân quyền', icon: I.shield, admin: true }] },
 ]
 

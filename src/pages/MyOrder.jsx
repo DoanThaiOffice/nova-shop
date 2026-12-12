@@ -64,6 +64,7 @@ export default function MyOrder() {
         ))}
         <div className="row-between"><span>Tạm tính</span><span>{vnd(o.subtotal)}</span></div>
         <div className="row-between"><span>Phí giao hàng</span><span>{o.shipping_fee ? vnd(o.shipping_fee) : 'Miễn phí'}</span></div>
+        {o.discount > 0 && <div className="row-between text-sale"><span>Giảm giá{o.coupon_code && ` (${o.coupon_code})`}</span><span>−{vnd(o.discount)}</span></div>}
         <div className="row-between total"><span>Tổng</span><strong>{vnd(o.total)}</strong></div>
       </div>
 

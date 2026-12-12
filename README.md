@@ -60,7 +60,8 @@ Nhân viên mới được cấp mặc định: xem đơn, cập nhật đơn, q
 2. Mở file `supabase/schema.sql`, copy toàn bộ, dán vào rồi bấm **Run**.
 3. Tạo query mới, dán file `supabase/grants.sql` (cấp quyền cho web đọc/ghi bảng) rồi bấm **Run**.
 4. Tạo query mới, dán file `supabase/seed.sql` (dữ liệu mẫu) rồi bấm **Run**.
-5. (Tùy chọn) Dán file `supabase/demo-images.sql` để gắn ảnh mẫu cho sản phẩm, danh mục và bảng tin.
+5. Dán file `supabase/v2-features.sql` (mã giảm giá, yêu thích, đánh giá, địa chỉ tỉnh/phường) → **Run**.
+6. (Tùy chọn) Dán file `supabase/demo-images.sql` để gắn ảnh mẫu cho sản phẩm, danh mục và bảng tin.
 
 ### Bước 3: Điền khóa kết nối
 1. Supabase: **Project Settings** → **API** (hoặc **Data API**), copy **Project URL** và khóa **anon public**.
@@ -119,6 +120,15 @@ Bước này giúp link xác nhận email và link đặt lại mật khẩu m�
 5. Supabase → **Authentication → Sign In / Providers → Google** → bật, dán Client ID + Client secret → **Save**.
 
 Nhân viên đăng nhập Google bằng đúng email đã được cấp quyền sẽ vào được trang quản trị.
+
+### Bước 10: Email tiếng Việt
+Supabase → **Authentication → Emails** → tab **Templates**: với từng loại email, đổi **Subject** và dán nội dung file tương ứng trong `supabase/email-templates/` (xem bảng trong `supabase/email-templates/README.md`).
+
+> Máy chủ email mặc định của Supabase chỉ gửi tới email thành viên của project và rất ít email mỗi giờ. Khi bán thật, cài **Custom SMTP** (Authentication → Emails → SMTP Settings) bằng dịch vụ như Resend hoặc Brevo để gửi được cho mọi khách và đổi tên người gửi thành "NOVA".
+
+## Nguồn dữ liệu
+- Danh sách 34 tỉnh/thành và phường/xã (`public/vn-units.json`) lấy từ [vietnamese-provinces-database](https://github.com/thanglequoc/vietnamese-provinces-database) (giấy phép MIT), theo Quyết định 19/2025/QĐ-TTg.
+- Ảnh mẫu từ Unsplash (giấy phép Unsplash, dùng miễn phí).
 
 ## Tùy chỉnh
 - Tên shop, hotline, địa chỉ, phí ship: `src/config.js`

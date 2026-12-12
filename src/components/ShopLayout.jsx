@@ -6,6 +6,7 @@ import { useCart } from '../lib/cart'
 import { SHOP } from '../config'
 import { vnd, img } from '../lib/format'
 import { ProductImage, QtyInput } from './UI'
+import { useSocial } from '../lib/social'
 
 const Icon = {
   search: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>,
@@ -13,6 +14,7 @@ const Icon = {
   bag: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>,
   menu: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16" /></svg>,
   close: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 6l12 12M18 6 6 18" /></svg>,
+  heart: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z" /></svg>,
   chevron: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="m6 9 6 6 6-6" /></svg>,
 }
 
@@ -31,6 +33,7 @@ function Announcement() {
 function Header({ categories }) {
   const { user, profile, isStaff } = useAuth()
   const { count, setOpen } = useCart()
+  const { wish } = useSocial()
   const [mobile, setMobile] = useState(false)
   const [mega, setMega] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -92,6 +95,10 @@ function Header({ categories }) {
             </form>
             <button className="hdr-icon hdr-search-toggle" onClick={() => setSearchOpen(!searchOpen)} aria-label="Tìm kiếm">{Icon.search}</button>
             {isStaff && <Link to="/admin" className="hdr-admin">Quản trị</Link>}
+            <Link to="/yeu-thich" className="hdr-icon hdr-wish" aria-label={`Yêu thích, ${wish.size} sản phẩm`} title="Yêu thích">
+              {Icon.heart}
+              {wish.size > 0 && <span className="hdr-count hdr-count-dark">{wish.size}</span>}
+            </Link>
             <Link to={user ? '/tai-khoan' : '/dang-nhap'} className="hdr-icon" aria-label="Tài khoản" title={user ? profile?.full_name || 'Tài khoản' : 'Đăng nhập'}>
               {Icon.user}
             </Link>
@@ -126,6 +133,7 @@ function Header({ categories }) {
               <Link to="/hang-moi">Hàng mới</Link>
               <Link to="/uu-dai" className="text-sale">Ưu đãi</Link>
               <Link to="/bang-tin">Bảng tin</Link>
+              <Link to="/yeu-thich">Sản phẩm yêu thích ({wish.size})</Link>
               <Link to={user ? '/tai-khoan' : '/dang-nhap'}>{user ? 'Tài khoản của tôi' : 'Đăng nhập / Đăng ký'}</Link>
               {isStaff && <Link to="/admin">Trang quản trị</Link>}
             </nav>

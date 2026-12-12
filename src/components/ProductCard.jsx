@@ -4,6 +4,7 @@ import { vnd, discountPercent, img } from '../lib/format'
 import { useCart } from '../lib/cart'
 import { useToast } from '../lib/toast'
 import { COLOR_HEX } from '../config'
+import { useSocial, HeartButton, Stars } from '../lib/social'
 
 const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free']
 
@@ -21,6 +22,8 @@ export function Swatches({ colors, max = 5 }) {
 
 export default function ProductCard({ p }) {
   const { add } = useCart()
+  const { ratings } = useSocial()
+  const rating = ratings[p.id]
   const toast = useToast()
   const variants = p.product_variants || []
   const off = discountPercent(p.price, p.compare_price)
@@ -46,6 +49,7 @@ export default function ProductCard({ p }) {
           <ProductImage src={p.images?.[0]} name={p.name} w={600} />
           {p.images?.[1] && <img className="pc-alt" src={img(p.images[1], 600)} alt="" loading="lazy" />}
         </Link>
+        <HeartButton productId={p.id} className="pc-heart" />
         <div className="pc-badges">
           {off > 0 && <span className="tag tag-sale">-{off}%</span>}
           {soldOut && <span className="tag tag-dark">Hết hàng</span>}
@@ -69,6 +73,9 @@ export default function ProductCard({ p }) {
       <div className="pc-body">
         <Swatches colors={colors} />
         <h3 className="pc-name"><Link to={`/san-pham/${p.slug}`}>{p.name}</Link></h3>
+        {rating && (
+          <div className="pc-rating"><Stars value={rating.avg} size={12} /><span>{rating.avg.toFixed(1)} ({rating.count})</span></div>
+        )}
         <div className="price">
           <strong className={off > 0 ? 'is-sale' : ''}>{vnd(p.price)}</strong>
           {off > 0 && <s>{vnd(p.compare_price)}</s>}

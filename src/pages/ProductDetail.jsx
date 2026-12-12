@@ -7,6 +7,8 @@ import { vnd, discountPercent } from '../lib/format'
 import { Spinner, ProductImage, QtyInput, Empty } from '../components/UI'
 import ProductCard from '../components/ProductCard'
 import { SHOP, COLOR_HEX } from '../config'
+import { useSocial, HeartButton, Stars } from '../lib/social'
+import Reviews from '../components/Reviews'
 
 const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free']
 
@@ -34,6 +36,7 @@ export default function ProductDetail() {
   const [sizeError, setSizeError] = useState(false)
   const { add } = useCart()
   const toast = useToast()
+  const { ratings } = useSocial()
 
   useEffect(() => {
     setP(undefined)
@@ -113,6 +116,11 @@ export default function ProductDetail() {
 
         <div className="pd-info">
           <h1>{p.name}</h1>
+          {ratings[p.id] && (
+            <a href="#danh-gia" className="pd-rating" onClick={(e) => { e.preventDefault(); document.getElementById('danh-gia')?.scrollIntoView({ behavior: 'smooth' }) }}>
+              <Stars value={ratings[p.id].avg} size={14} /> {ratings[p.id].avg.toFixed(1)} · {ratings[p.id].count} đánh giá
+            </a>
+          )}
           <div className="price price-lg">
             <strong className={off > 0 ? 'is-sale' : ''}>{vnd(p.price)}</strong>
             {off > 0 && <s>{vnd(p.compare_price)}</s>}
@@ -152,6 +160,7 @@ export default function ProductDetail() {
           <div className="pd-buy">
             <QtyInput value={qty} onChange={setQty} max={variant?.stock || 99} />
             <button className="btn btn-primary btn-lg grow" onClick={addToCart}>Thêm vào giỏ hàng</button>
+            <HeartButton productId={p.id} className="pd-heart" />
           </div>
 
           <ul className="pd-perks">
@@ -179,6 +188,8 @@ export default function ProductDetail() {
           </Fold>
         </div>
       </div>
+
+      <Reviews productId={p.id} />
 
       {related.length > 0 && (
         <section className="block">

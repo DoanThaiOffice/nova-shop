@@ -177,6 +177,7 @@ export default function OrderEdit() {
               ))}
               <div className="row-between"><span>Tạm tính</span><span>{vnd(o.subtotal)}</span></div>
               <div className="row-between"><span>Phí giao hàng</span><span>{vnd(o.shipping_fee)}</span></div>
+              {o.discount > 0 && <div className="row-between text-sale"><span>Giảm giá{o.coupon_code && ` (mã ${o.coupon_code})`}</span><span>−{vnd(o.discount)}</span></div>}
               <div className="row-between total"><span>Tổng</span><strong>{vnd(o.total)}</strong></div>
               <p className="tiny muted">Thêm / sửa / bỏ sản phẩm sẽ tự động cập nhật tồn kho và tổng tiền.</p>
             </div>

@@ -14,6 +14,9 @@ import Account from './pages/Account'
 import MyOrder from './pages/MyOrder'
 import News, { NewsDetail } from './pages/News'
 import NotFound from './pages/NotFound'
+import Wishlist from './pages/Wishlist'
+import Coupons from './admin/Coupons'
+import AdminReviews from './admin/Reviews'
 
 import AdminLayout from './admin/AdminLayout'
 import Dashboard from './admin/Dashboard'
@@ -82,6 +85,7 @@ export default function App() {
           <Route path="tai-khoan" element={<Account />} />
           <Route path="don-hang/:id" element={<MyOrder />} />
           <Route path="bang-tin" element={<News />} />
+          <Route path="yeu-thich" element={<Wishlist />} />
           <Route path="bang-tin/:slug" element={<NewsDetail />} />
           <Route path="*" element={<NotFound />} />
         </Route>
@@ -98,6 +102,8 @@ export default function App() {
           <Route path="ton-kho" element={<RequireStaff perm="inventory.manage"><Inventory /></RequireStaff>} />
           <Route path="bang-tin" element={<RequireStaff perm="posts.manage"><Posts /></RequireStaff>} />
           <Route path="khach-hang" element={<RequireStaff perm="customers.view"><Customers /></RequireStaff>} />
+          <Route path="ma-giam-gia" element={<RequireStaff perm="coupons.manage"><Coupons /></RequireStaff>} />
+          <Route path="danh-gia" element={<RequireStaff perm="reviews.manage"><AdminReviews /></RequireStaff>} />
           <Route path="nhan-vien" element={<RequireAdmin><Staff /></RequireAdmin>} />
         </Route>
       </Routes>

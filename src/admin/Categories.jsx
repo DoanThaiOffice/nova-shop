@@ -3,6 +3,7 @@ import { supabase, errMsg, uploadImage } from '../lib/supabase'
 import { useToast } from '../lib/toast'
 import { slugify } from '../lib/format'
 import { Spinner, Modal, Field } from '../components/UI'
+import { Ic, IconBtn, PageHead } from './ui'
 
 export default function Categories() {
   const toast = useToast()
@@ -44,24 +45,25 @@ export default function Categories() {
 
   return (
     <div>
-      <div className="admin-head">
-        <h1 className="admin-title">Danh mục</h1>
-        <button className="btn btn-primary" onClick={() => setEdit({ name: '', slug: '', sort_order: (rows?.length || 0) + 1 })}>+ Thêm danh mục</button>
-      </div>
+      <PageHead title="Danh mục" sub="Thứ tự nhỏ hiển thị trước trên menu cửa hàng.">
+        <button className="btn btn-primary" onClick={() => setEdit({ name: '', slug: '', sort_order: (rows?.length || 0) + 1 })}>{Ic.plus} Thêm danh mục</button>
+      </PageHead>
       {rows === null ? <Spinner /> : (
         <div className="card table-wrap">
-          <table className="table">
-            <thead><tr><th>Thứ tự</th><th>Tên</th><th>Slug</th><th>Số sản phẩm</th><th /></tr></thead>
+          <table className="table table-rich">
+            <thead><tr><th className="center">Thứ tự</th><th>Tên danh mục</th><th>Đường dẫn</th><th className="num">Số sản phẩm</th><th /></tr></thead>
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id}>
-                  <td>{c.sort_order}</td>
+                  <td className="center"><span className="order-num">{c.sort_order}</span></td>
                   <td><b>{c.name}</b></td>
                   <td className="small muted">{c.slug}</td>
-                  <td>{c.products?.[0]?.count ?? 0}</td>
-                  <td className="nowrap">
-                    <button className="btn btn-ghost btn-sm" onClick={() => setEdit(c)}>Sửa</button>
-                    <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(c)}>Xóa</button>
+                  <td className="num">{c.products?.[0]?.count ?? 0}</td>
+                  <td>
+                    <div className="row-actions">
+                      <IconBtn icon={Ic.edit} label="Sửa danh mục" onClick={() => setEdit(c)} />
+                      <IconBtn icon={Ic.trash} label="Xóa danh mục" danger onClick={() => remove(c)} />
+                    </div>
                   </td>
                 </tr>
               ))}

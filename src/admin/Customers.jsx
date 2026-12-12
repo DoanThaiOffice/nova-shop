@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { dateOnly, vnd } from '../lib/format'
 import { Spinner, Empty } from '../components/UI'
+import { SearchBox, PageHead } from './ui'
 
 export default function Customers() {
   const { can } = useAuth()
@@ -32,21 +33,21 @@ export default function Customers() {
 
   return (
     <div>
-      <div className="admin-head"><h1 className="admin-title">Khách hàng</h1><span className="muted">{rows?.length || 0} tài khoản</span></div>
-      <div className="toolbar"><input placeholder="Tìm theo tên, email, số điện thoại..." value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      <PageHead title="Khách hàng" sub={rows ? `${rows.length} tài khoản, ${Object.keys(stats).length} người đã mua hàng` : null} />
+      <div className="toolbar"><SearchBox placeholder="Tìm theo tên, email, số điện thoại" value={q} onChange={setQ} /></div>
       {rows === null ? <Spinner /> : shown.length === 0 ? <Empty title="Chưa có khách hàng" /> : (
         <div className="card table-wrap">
-          <table className="table">
-            <thead><tr><th>Khách hàng</th><th>Điện thoại</th><th>Địa chỉ</th><th>Số đơn</th><th>Đã mua</th><th>Ngày tạo</th></tr></thead>
+          <table className="table table-rich">
+            <thead><tr><th>Khách hàng</th><th>Điện thoại</th><th>Địa chỉ</th><th className="num">Số đơn</th><th className="num">Đã mua</th><th>Ngày tạo</th></tr></thead>
             <tbody>
               {shown.map((c) => (
                 <tr key={c.id}>
-                  <td><b>{c.full_name || '—'}</b><div className="tiny muted">{c.email}</div></td>
-                  <td>{c.phone || '—'}</td>
-                  <td className="small">{c.address || '—'}</td>
-                  <td>{stats[c.id]?.count ? <Link className="link" to={`/admin/don-hang?q=${encodeURIComponent(c.phone || c.full_name || '')}`}>{stats[c.id].count}</Link> : 0}</td>
-                  <td>{vnd(stats[c.id]?.total || 0)}</td>
-                  <td className="small">{dateOnly(c.created_at)}</td>
+                  <td><div className="cell-person"><span className="avatar-sm">{(c.full_name || c.email || '?').trim().split(' ').pop()[0]}</span><span><b className="small">{c.full_name || 'Chưa đặt tên'}</b><span className="tiny muted">{c.email}</span></span></div></td>
+                  <td className="small">{c.phone || <span className="muted">Chưa có</span>}</td>
+                  <td className="small"><span className="cell-clip" title={c.address || ''}>{c.address || <span className="muted">Chưa có</span>}</span></td>
+                  <td className="num">{stats[c.id]?.count ? <Link className="link" to={`/admin/don-hang?q=${encodeURIComponent(c.phone || c.full_name || '')}`}>{stats[c.id].count}</Link> : <span className="muted">0</span>}</td>
+                  <td className="num">{stats[c.id]?.total ? <b>{vnd(stats[c.id].total)}</b> : <span className="muted">0đ</span>}</td>
+                  <td className="small muted nowrap">{dateOnly(c.created_at)}</td>
                 </tr>
               ))}
             </tbody>

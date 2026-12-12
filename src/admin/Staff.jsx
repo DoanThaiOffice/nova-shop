@@ -5,6 +5,7 @@ import { useToast } from '../lib/toast'
 import { dateOnly } from '../lib/format'
 import { PERMISSIONS, DEFAULT_STAFF_PERMISSIONS } from '../config'
 import { Spinner, Modal, Field } from '../components/UI'
+import { Ic, IconBtn, PageHead } from './ui'
 import { PasswordInput } from '../components/AuthInputs'
 
 const ROLE_LABEL = { admin: 'Quản trị viên', staff: 'Nhân viên', customer: 'Khách hàng' }
@@ -115,36 +116,40 @@ export default function Staff() {
 
   return (
     <div>
-      <div className="admin-head">
-        <h1 className="admin-title">Nhân viên & phân quyền</h1>
+      <PageHead title="Nhân viên & phân quyền" sub="Quản trị viên có toàn quyền. Nhân viên chỉ thấy các mục được cấp quyền.">
         <button className="btn btn-primary" onClick={() => setCreate({ email: '', password: '', full_name: '', phone: '', role: 'staff', permissions: DEFAULT_STAFF_PERMISSIONS })}>
-          + Tạo tài khoản nhân viên
+          {Ic.plus} Tạo tài khoản nhân viên
         </button>
-      </div>
+      </PageHead>
 
-      <form className="toolbar" onSubmit={doPromote}>
-        <input type="email" required placeholder="Hoặc nhập email khách hàng đã đăng ký để chuyển thành nhân viên..." value={promote} onChange={(e) => setPromote(e.target.value)} />
-        <button className="btn btn-dark">Chuyển thành nhân viên</button>
+      <form className="promote-bar" onSubmit={doPromote}>
+        <span className="small"><b>Đã có tài khoản khách?</b> <span className="muted">Nhập email để chuyển thành nhân viên.</span></span>
+        <input type="email" required placeholder="email@khachhang.com" aria-label="Email khách hàng" value={promote} onChange={(e) => setPromote(e.target.value)} />
+        <button className="btn btn-ghost">Chuyển thành nhân viên</button>
       </form>
 
       {rows === null ? <Spinner /> : (
         <div className="card table-wrap">
-          <table className="table">
+          <table className="table table-rich">
             <thead><tr><th>Tài khoản</th><th>Vai trò</th><th>Quyền</th><th>Trạng thái</th><th /></tr></thead>
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id}>
-                  <td><b>{p.full_name || '—'}</b> {p.id === user.id && <span className="badge badge-gray">Bạn</span>}<div className="tiny muted">{p.email} · từ {dateOnly(p.created_at)}</div></td>
+                  <td><div className="cell-person"><span className={`avatar-sm ${p.role === 'admin' ? 'is-dark' : ''}`}>{(p.full_name || p.email || '?').trim().split(' ').pop()[0]}</span><span><b className="small">{p.full_name || 'Chưa đặt tên'} {p.id === user.id && <span className="badge badge-gray">Bạn</span>}</b><span className="tiny muted">{p.email}, từ {dateOnly(p.created_at)}</span></span></div></td>
                   <td><span className={`badge ${p.role === 'admin' ? 'badge-violet' : 'badge-blue'}`}>{ROLE_LABEL[p.role]}</span></td>
-                  <td className="small">
-                    {p.role === 'admin' ? 'Toàn quyền' : (p.permissions || []).map((k) => PERMISSIONS.find((x) => x.key === k)?.label.split(' (')[0]).filter(Boolean).join(', ') || <span className="muted">Chưa có quyền</span>}
+                  <td>
+                    {p.role === 'admin' ? <span className="small">Toàn quyền</span> : (p.permissions || []).length ? (
+                      <div className="perm-tags">{(p.permissions || []).map((k) => PERMISSIONS.find((x) => x.key === k)?.label.split(' (')[0]).filter(Boolean).map((l) => <span key={l}>{l}</span>)}</div>
+                    ) : <span className="small muted">Chưa có quyền</span>}
                   </td>
                   <td>{p.is_active ? <span className="badge badge-green">Hoạt động</span> : <span className="badge badge-red">Đã khóa</span>}</td>
-                  <td className="nowrap">
-                    <button className="btn btn-ghost btn-sm" onClick={() => setEdit({ ...p, permissions: p.permissions || [] })}>Phân quyền</button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => setPwFor({ ...p, password: '' })}>Đặt mật khẩu</button>
-                    <button className="btn btn-ghost btn-sm" onClick={() => sendReset(p)}>Gửi email reset</button>
-                    {p.id !== user.id && <button className="btn btn-danger-ghost btn-sm" onClick={() => removeUser(p)}>Xóa</button>}
+                  <td>
+                    <div className="row-actions">
+                      <IconBtn icon={Ic.shield} label="Phân quyền" onClick={() => setEdit({ ...p, permissions: p.permissions || [] })} />
+                      <IconBtn icon={Ic.key} label="Đặt mật khẩu mới" onClick={() => setPwFor({ ...p, password: '' })} />
+                      <IconBtn icon={Ic.mail} label="Gửi email đặt lại mật khẩu" onClick={() => sendReset(p)} />
+                      {p.id !== user.id && <IconBtn icon={Ic.trash} label="Xóa tài khoản" danger onClick={() => removeUser(p)} />}
+                    </div>
                   </td>
                 </tr>
               ))}

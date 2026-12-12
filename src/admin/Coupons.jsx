@@ -3,6 +3,7 @@ import { supabase, errMsg } from '../lib/supabase'
 import { useToast } from '../lib/toast'
 import { vnd, dateOnly } from '../lib/format'
 import { Spinner, Modal, Field, Empty } from '../components/UI'
+import { Ic, IconBtn, PageHead } from './ui'
 
 const TYPES = { percent: 'Giảm theo %', fixed: 'Giảm số tiền', freeship: 'Miễn phí giao hàng' }
 const EMPTY = { code: '', description: '', type: 'percent', value: 10, max_discount: '', min_order: 0, usage_limit: '', per_user_limit: 1, starts_at: '', ends_at: '', is_active: true }
@@ -73,20 +74,16 @@ export default function Coupons() {
 
   return (
     <div>
-      <div className="admin-head">
-        <div>
-          <h1 className="admin-title">Mã giảm giá</h1>
-          <p className="muted small">Khách nhập mã ở bước thanh toán. Giảm giá được tính tự động ở máy chủ.</p>
-        </div>
-        <button className="btn btn-primary" onClick={() => setEdit(EMPTY)}>+ Tạo mã giảm giá</button>
-      </div>
+      <PageHead title="Mã giảm giá" sub="Khách nhập mã ở bước thanh toán. Số tiền giảm được tính tự động.">
+        <button className="btn btn-primary" onClick={() => setEdit(EMPTY)}>{Ic.plus} Tạo mã giảm giá</button>
+      </PageHead>
 
       {rows === null ? <Spinner /> : rows.length === 0 ? (
         <Empty title="Chưa có mã giảm giá"><button className="btn btn-primary" onClick={() => setEdit(EMPTY)}>Tạo mã đầu tiên</button></Empty>
       ) : (
         <div className="card table-wrap">
-          <table className="table">
-            <thead><tr><th>Mã</th><th>Ưu đãi</th><th>Điều kiện</th><th>Đã dùng</th><th>Thời gian</th><th>Trạng thái</th><th>Bật</th><th /></tr></thead>
+          <table className="table table-rich">
+            <thead><tr><th>Mã</th><th>Ưu đãi</th><th>Điều kiện</th><th className="num">Đã dùng</th><th>Thời gian</th><th>Trạng thái</th><th className="center">Bật</th><th /></tr></thead>
             <tbody>
               {rows.map((c) => {
                 const [label, cls] = state(c)
@@ -98,10 +95,12 @@ export default function Coupons() {
                     <td className="num">{c.used_count}{c.usage_limit !== null && <span className="muted"> / {c.usage_limit}</span>}</td>
                     <td className="small">{c.starts_at || c.ends_at ? <>{c.starts_at ? dateOnly(c.starts_at) : '...'} – {c.ends_at ? dateOnly(c.ends_at) : 'không hạn'}</> : <span className="muted">Không giới hạn</span>}</td>
                     <td><span className={`badge ${cls}`}>{label}</span></td>
-                    <td><input type="checkbox" className="switch" checked={c.is_active} onChange={() => toggle(c)} aria-label="Bật/tắt mã" /></td>
-                    <td className="nowrap">
-                      <button className="btn btn-ghost btn-sm" onClick={() => setEdit({ ...c, max_discount: c.max_discount ?? '', usage_limit: c.usage_limit ?? '', per_user_limit: c.per_user_limit ?? '', starts_at: toInput(c.starts_at), ends_at: toInput(c.ends_at) })}>Sửa</button>
-                      <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(c)}>Xóa</button>
+                    <td className="center"><input type="checkbox" className="switch" checked={c.is_active} onChange={() => toggle(c)} aria-label="Bật/tắt mã" /></td>
+                    <td>
+                      <div className="row-actions">
+                        <IconBtn icon={Ic.edit} label="Sửa mã" onClick={() => setEdit({ ...c, max_discount: c.max_discount ?? '', usage_limit: c.usage_limit ?? '', per_user_limit: c.per_user_limit ?? '', starts_at: toInput(c.starts_at), ends_at: toInput(c.ends_at) })} />
+                        <IconBtn icon={Ic.trash} label="Xóa mã" danger onClick={() => remove(c)} />
+                      </div>
                     </td>
                   </tr>
                 )

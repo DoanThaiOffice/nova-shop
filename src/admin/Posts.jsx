@@ -3,7 +3,8 @@ import { supabase, errMsg, uploadImage } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
 import { slugify, dateOnly } from '../lib/format'
-import { Spinner, Modal, Field, Empty } from '../components/UI'
+import { Spinner, Modal, Field, Empty, ProductImage } from '../components/UI'
+import { Ic, IconBtn, PageHead } from './ui'
 
 const EMPTY = { title: '', slug: '', excerpt: '', content: '', cover_url: '', is_published: true }
 
@@ -55,23 +56,24 @@ export default function Posts() {
 
   return (
     <div>
-      <div className="admin-head">
-        <h1 className="admin-title">Bảng tin</h1>
-        <button className="btn btn-primary" onClick={() => setEdit(EMPTY)}>+ Viết bài mới</button>
-      </div>
+      <PageHead title="Bảng tin" sub={rows ? `${rows.length} bài viết, ${rows.filter((p) => p.is_published).length} đang hiển thị` : null}>
+        <button className="btn btn-primary" onClick={() => setEdit(EMPTY)}>{Ic.plus} Viết bài mới</button>
+      </PageHead>
       {rows === null ? <Spinner /> : rows.length === 0 ? <Empty title="Chưa có bài viết" /> : (
         <div className="card table-wrap">
-          <table className="table">
-            <thead><tr><th>Tiêu đề</th><th>Ngày đăng</th><th>Hiển thị</th><th /></tr></thead>
+          <table className="table table-rich">
+            <thead><tr><th>Bài viết</th><th>Ngày đăng</th><th className="center">Hiển thị</th><th /></tr></thead>
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id}>
-                  <td><b>{p.title}</b><div className="tiny muted">{p.excerpt}</div></td>
-                  <td className="small">{dateOnly(p.created_at)}</td>
-                  <td><input type="checkbox" className="switch" checked={p.is_published} onChange={() => togglePublish(p)} /></td>
-                  <td className="nowrap">
-                    <button className="btn btn-ghost btn-sm" onClick={() => setEdit(p)}>Sửa</button>
-                    <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(p)}>Xóa</button>
+                  <td><div className="cell-product"><ProductImage src={p.cover_url} name={p.title} className="cell-thumb cell-thumb-wide" w={200} /><span><b>{p.title}</b><span className="tiny muted cell-clip">{p.excerpt}</span></span></div></td>
+                  <td className="small muted nowrap">{dateOnly(p.created_at)}</td>
+                  <td className="center"><input type="checkbox" className="switch" checked={p.is_published} onChange={() => togglePublish(p)} aria-label="Hiển thị bài viết" /></td>
+                  <td>
+                    <div className="row-actions">
+                      <IconBtn icon={Ic.edit} label="Sửa bài viết" onClick={() => setEdit(p)} />
+                      <IconBtn icon={Ic.trash} label="Xóa bài viết" danger onClick={() => remove(p)} />
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -982,3 +982,25 @@ a .stock-pill:hover { filter: brightness(.97); }
 }
 @media (prefers-reduced-motion: reduce) { .inv-chev { transition: none; } }
 .inv-total span { white-space: nowrap; }
+/* Admin v3: các trang còn lại */
+.cell-person { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.cell-person > span:last-child { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.avatar-sm { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--stone-2); color: #404040; font-size: 13px; font-weight: 600; text-transform: uppercase; }
+.avatar-sm.is-dark { background: var(--ink); color: #fff; }
+.cell-clip { display: block; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell-thumb-wide { width: 72px !important; height: 48px !important; }
+.st-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.pay-tag { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: var(--stone); color: #404040; white-space: nowrap; }
+.pay-tag.bank { background: #eef4fd; color: #1d5fb0; }
+.order-num { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 8px; background: var(--stone); font-weight: 600; font-size: 13px; }
+.perm-tags { display: flex; flex-wrap: wrap; gap: 4px; max-width: 360px; }
+.perm-tags span { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--stone); color: #404040; white-space: nowrap; }
+.promote-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 16px; background: #fff; border: 1px dashed #d4d4d4; border-radius: 12px; }
+.promote-bar input { flex: 1; min-width: 220px; max-width: 320px; }
+.admin .status-select { min-height: 32px; padding: 4px 30px 4px 10px; font-size: 13px; font-weight: 500; border-radius: 999px; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; }
+@media (max-width: 960px) {
+  .promote-bar input { max-width: none; }
+  .promote-bar .btn { flex: 1 1 100%; }
+  .cell-clip { max-width: 200px; }
+}

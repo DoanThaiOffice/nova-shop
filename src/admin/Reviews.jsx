@@ -5,6 +5,7 @@ import { useToast } from '../lib/toast'
 import { Stars } from '../lib/social'
 import { dateTime } from '../lib/format'
 import { Spinner, Empty } from '../components/UI'
+import { Ic, IconBtn, PageHead } from './ui'
 
 export default function AdminReviews() {
   const toast = useToast()
@@ -35,30 +36,25 @@ export default function AdminReviews() {
 
   return (
     <div>
-      <div className="admin-head">
-        <div>
-          <h1 className="admin-title">Đánh giá</h1>
-          {rows?.length > 0 && <p className="muted small">{rows.length} đánh giá, trung bình {avg.toFixed(1)} sao</p>}
-        </div>
-      </div>
-      <div className="chips">
-        {[['all', 'Tất cả'], ['low', '1–2 sao'], ['hidden', 'Đang ẩn']].map(([k, l]) => (
-          <button key={k} className={`chip ${filter === k ? 'active' : ''}`} onClick={() => setFilter(k)}>{l}</button>
+      <PageHead title="Đánh giá" sub={rows?.length > 0 ? `${rows.length} đánh giá, trung bình ${avg.toFixed(1)} sao` : 'Khách chỉ đánh giá được sau khi đơn hoàn thành.'} />
+      <div className="seg-tabs">
+        {[['all', 'Tất cả', (rows || []).length], ['low', '1–2 sao', (rows || []).filter((r) => r.rating <= 2).length], ['hidden', 'Đang ẩn', (rows || []).filter((r) => !r.is_visible).length]].map(([k, l, n]) => (
+          <button key={k} className={filter === k ? 'is-active' : ''} onClick={() => setFilter(k)}>{l}<span>{n}</span></button>
         ))}
       </div>
       {rows === null ? <Spinner /> : shown.length === 0 ? <Empty title="Không có đánh giá" /> : (
         <div className="card table-wrap">
-          <table className="table">
-            <thead><tr><th>Sản phẩm</th><th>Khách hàng</th><th>Đánh giá</th><th>Ngày</th><th>Hiển thị</th><th /></tr></thead>
+          <table className="table table-rich">
+            <thead><tr><th>Sản phẩm</th><th>Khách hàng</th><th>Đánh giá</th><th>Ngày</th><th className="center">Hiển thị</th><th /></tr></thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.id}>
                   <td>{r.products ? <Link className="link" to={`/san-pham/${r.products.slug}`} target="_blank">{r.products.name}</Link> : '—'}</td>
-                  <td>{r.reviewer_name}<div className="tiny muted">{r.size_bought}</div></td>
+                  <td><div className="cell-person"><span className="avatar-sm">{(r.reviewer_name || '?').trim().split(' ').pop()[0]}</span><span><b className="small">{r.reviewer_name}</b>{r.size_bought && <span className="tiny muted">Đã mua size {r.size_bought}</span>}</span></div></td>
                   <td style={{ maxWidth: 380 }}><Stars value={r.rating} size={13} /><div className="small">{r.content || <span className="muted">Không có nội dung</span>}</div></td>
-                  <td className="small muted">{dateTime(r.created_at)}</td>
-                  <td><input type="checkbox" className="switch" checked={r.is_visible} onChange={() => toggle(r)} aria-label="Hiện/ẩn đánh giá" /></td>
-                  <td><button className="btn btn-danger-ghost btn-sm" onClick={() => remove(r)}>Xóa</button></td>
+                  <td className="small muted nowrap">{dateTime(r.created_at)}</td>
+                  <td className="center"><input type="checkbox" className="switch" checked={r.is_visible} onChange={() => toggle(r)} aria-label="Hiện/ẩn đánh giá" /></td>
+                  <td><div className="row-actions"><IconBtn icon={Ic.trash} label="Xóa đánh giá" danger onClick={() => remove(r)} /></div></td>
                 </tr>
               ))}
             </tbody>

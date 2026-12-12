@@ -6,8 +6,10 @@ import { useToast } from '../lib/toast'
 import { vnd, dateTime } from '../lib/format'
 import { ORDER_STATUS } from '../config'
 import { Spinner, StatusBadge, Empty } from '../components/UI'
+import { Ic, IconBtn, SearchBox, PageHead } from './ui'
 
 const PAGE = 20
+const DOT = { pending: '#fbb315', confirmed: '#257de0', shipping: '#6a4ce2', completed: '#0aac23', cancelled: '#dc3c3d' }
 
 export default function Orders() {
   const { can } = useAuth()
@@ -48,10 +50,10 @@ export default function Orders() {
     setParams(next)
   }
 
-  const search = (e) => {
-    e.preventDefault()
+  const search = (val) => {
+    const term = typeof val === 'string' ? val : q.trim()
     const next = new URLSearchParams(params)
-    q.trim() ? next.set('q', q.trim()) : next.delete('q')
+    term ? next.set('q', term) : next.delete('q')
     setPage(0)
     setParams(next)
   }
@@ -75,38 +77,37 @@ export default function Orders() {
 
   return (
     <div>
-      <div className="admin-head">
-        <h1 className="admin-title">Đơn hàng</h1>
-        {can('orders.edit') && <Link to="/admin/don-hang/moi" className="btn btn-primary">+ Tạo đơn thủ công</Link>}
-      </div>
+      <PageHead title="Đơn hàng" sub={`${Object.values(counts).reduce((a, b) => a + b, 0)} đơn, ${counts.pending || 0} đơn chờ xác nhận`}>
+        {can('orders.edit') && <Link to="/admin/don-hang/moi" className="btn btn-primary">{Ic.plus} Tạo đơn thủ công</Link>}
+      </PageHead>
 
-      <div className="chips">
-        <button className={`chip ${!status ? 'active' : ''}`} onClick={() => setStatus('')}>Tất cả</button>
+      <div className="seg-tabs">
+        <button className={!status ? 'is-active' : ''} onClick={() => setStatus('')}>Tất cả<span>{Object.values(counts).reduce((a, b) => a + b, 0)}</span></button>
         {Object.entries(ORDER_STATUS).map(([k, s]) => (
-          <button key={k} className={`chip ${status === k ? 'active' : ''}`} onClick={() => setStatus(k)}>
-            {s.label} {counts[k] ? <span className="chip-count">{counts[k]}</span> : null}
+          <button key={k} className={status === k ? 'is-active' : ''} onClick={() => setStatus(k)}>
+            <i className="st-dot" style={{ background: DOT[k] }} />{s.label}<span>{counts[k] || 0}</span>
           </button>
         ))}
       </div>
 
-      <form className="toolbar" onSubmit={search}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo mã đơn, tên khách, số điện thoại..." />
-        <button className="btn btn-dark">Tìm</button>
-      </form>
+      <div className="toolbar">
+        <SearchBox value={q} onChange={setQ} onSubmit={search} placeholder="Tìm theo mã đơn, tên khách, số điện thoại (Enter)" />
+        {params.get('q') && <button className="btn btn-ghost" onClick={() => { setQ(''); search('') }}>Xóa tìm kiếm</button>}
+      </div>
 
       {rows === null ? <Spinner /> : rows.length === 0 ? <Empty title="Không có đơn hàng" /> : (
         <div className="card table-wrap">
-          <table className="table">
+          <table className="table table-rich">
             <thead>
-              <tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th>Ngày đặt</th><th /></tr>
+              <tr><th>Mã đơn</th><th>Khách hàng</th><th className="num">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th>Ngày đặt</th><th /></tr>
             </thead>
             <tbody>
               {rows.map((o) => (
                 <tr key={o.id}>
                   <td><Link to={`/admin/don-hang/${o.id}`} className="link"><b>{o.code}</b></Link></td>
-                  <td>{o.customer_name}<div className="tiny muted">{o.phone}</div></td>
-                  <td>{vnd(o.total)}</td>
-                  <td className="small">{o.payment_method === 'bank' ? 'Chuyển khoản' : 'COD'}</td>
+                  <td><div className="cell-person"><span className="avatar-sm">{(o.customer_name || '?').trim().split(' ').pop()[0]}</span><span><b className="small">{o.customer_name}</b><span className="tiny muted">{o.phone}</span></span></div></td>
+                  <td className="num"><b>{vnd(o.total)}</b></td>
+                  <td><span className={`pay-tag ${o.payment_method === 'bank' ? 'bank' : ''}`}>{o.payment_method === 'bank' ? 'Chuyển khoản' : 'COD'}</span></td>
                   <td>
                     {can('orders.edit') ? (
                       <select className={`status-select st-${o.status}`} value={o.status} onChange={(e) => quickStatus(o.id, e.target.value)}>
@@ -114,10 +115,12 @@ export default function Orders() {
                       </select>
                     ) : <StatusBadge status={o.status} />}
                   </td>
-                  <td className="small">{dateTime(o.created_at)}</td>
-                  <td className="nowrap">
-                    <Link to={`/admin/don-hang/${o.id}`} className="btn btn-ghost btn-sm">{can('orders.edit') ? 'Sửa' : 'Xem'}</Link>
-                    {can('orders.delete') && <button className="btn btn-danger-ghost btn-sm" onClick={() => remove(o)}>Xóa</button>}
+                  <td className="small muted nowrap">{dateTime(o.created_at)}</td>
+                  <td>
+                    <div className="row-actions">
+                      <Link to={`/admin/don-hang/${o.id}`} className="ibtn" title={can('orders.edit') ? 'Sửa đơn' : 'Xem đơn'} aria-label={can('orders.edit') ? 'Sửa đơn' : 'Xem đơn'}>{can('orders.edit') ? Ic.edit : Ic.eye}</Link>
+                      {can('orders.delete') && <IconBtn icon={Ic.trash} label="Xóa đơn" danger onClick={() => remove(o)} />}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -128,9 +131,9 @@ export default function Orders() {
 
       {pages > 1 && (
         <div className="pager">
-          <button className="btn btn-ghost btn-sm" disabled={page === 0} onClick={() => setPage(page - 1)}>← Trước</button>
+          <button className="btn btn-ghost btn-sm" disabled={page === 0} onClick={() => setPage(page - 1)}>Trang trước</button>
           <span className="small">Trang {page + 1} / {pages}</span>
-          <button className="btn btn-ghost btn-sm" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Sau →</button>
+          <button className="btn btn-ghost btn-sm" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Trang sau</button>
         </div>
       )}
     </div>

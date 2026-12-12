@@ -11,7 +11,7 @@ const SORTS = {
   name: { label: 'Tên A → Z', col: 'name', asc: true },
 }
 const PRICE_RANGES = [
-  { key: '', label: 'Tất cả mức giá' },
+  { key: '', label: 'Mức giá' },
   { key: '0-200000', label: 'Dưới 200K' },
   { key: '200000-350000', label: '200K - 350K' },
   { key: '350000-99999999', label: 'Trên 350K' },
@@ -87,14 +87,14 @@ export default function Shop({ mode }) {
           ))}
         </div>
         <div className="filter-selects">
-          <select value={price} onChange={(e) => setParam('price', e.target.value)}>
+          <select value={price} className={price ? 'is-set' : ''} aria-label="Lọc theo giá" onChange={(e) => setParam('price', e.target.value)}>
             {PRICE_RANGES.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
           </select>
-          <select value={size} onChange={(e) => setParam('size', e.target.value)}>
-            <option value="">Tất cả size</option>
+          <select value={size} className={size ? 'is-set' : ''} aria-label="Lọc theo size" onChange={(e) => setParam('size', e.target.value)}>
+            <option value="">Size</option>
             {sizes.map((s) => <option key={s} value={s}>Size {s}</option>)}
           </select>
-          <select value={sort} onChange={(e) => setParam('sort', e.target.value)}>
+          <select value={sort} aria-label="Sắp xếp" onChange={(e) => setParam('sort', e.target.value)}>
             {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
           </select>
         </div>

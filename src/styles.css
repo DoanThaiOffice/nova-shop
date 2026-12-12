@@ -1270,3 +1270,23 @@ a .stock-pill:hover { filter: brightness(.97); }
   .ibtn { width: 38px; height: 38px; }
 }
 .switch, .admin .switch, .admin .check input[type=checkbox] { border-radius: 999px !important; }
+
+/* Ô lọc ở trang cửa hàng: dạng viên thuốc, có mũi tên, không viền kép khi bấm */
+.filter-selects { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-selects select {
+  appearance: none; -webkit-appearance: none; width: auto; min-width: 0; min-height: 44px; height: 44px;
+  padding: 0 40px 0 18px; border-radius: 999px; border: 1.5px solid #d4d4d4; background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 14px;
+  font-size: 15px; font-weight: 600; color: #111; cursor: pointer; transition: border-color .15s, background-color .15s;
+}
+.filter-selects select:hover { border-color: #111; }
+.filter-selects select:focus { outline: none; box-shadow: none; border-color: #111; }
+.filter-selects select:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+/* Bộ lọc đang áp dụng: viền đen đậm, nền xám nhẹ */
+.filter-selects select.is-set { border: 2px solid #111; background-color: #f4f4f3; padding-left: 17.5px; }
+@media (max-width: 640px) {
+  .filter-selects { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .filter-selects select { width: 100%; padding: 0 28px 0 12px; font-size: 14px; background-position: right 10px center; }
+}
+.filter-selects select:focus-visible { outline: none; border: 2px solid #111; }

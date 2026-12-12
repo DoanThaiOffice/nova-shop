@@ -1031,3 +1031,78 @@ a .stock-pill:hover { filter: brightness(.97); }
   .table-rich td:last-child:has(.row-actions .ibtn:nth-child(3)) { position: static; justify-content: flex-end; border-top: 1px solid #f0f0f0 !important; margin-top: 6px; padding-top: 8px !important; }
   .table-rich td:first-child:has(~ td:last-child .row-actions .ibtn:nth-child(3)) { padding-right: 0 !important; }
 }
+
+/* =====================================================================
+   ADMIN: hệ thống nút v4
+   ===================================================================== */
+.admin .btn + .btn { margin-left: 0; }
+.admin .btn { min-height: 38px; padding: 0 16px; gap: 8px; border-radius: 10px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; transition: background .15s, border-color .15s, box-shadow .15s, color .15s, transform .08s; }
+.admin .btn svg { flex: none; }
+.admin .btn-sm { min-height: 32px; padding: 0 12px; font-size: 13px; border-radius: 8px; gap: 6px; }
+.admin .btn-lg { min-height: 46px; padding: 0 22px; font-size: 15px; border-radius: 12px; }
+.admin .btn:active:not(:disabled) { transform: translateY(1px); }
+.admin .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #171717; }
+
+/* Nút chính: đen, có viền sáng bên trong để không bị "phẳng" */
+.admin .btn-primary, .admin .btn-dark { background: #171717; color: #fff; border: 1px solid #000; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 2px rgba(0, 0, 0, .18), 0 2px 6px -2px rgba(0, 0, 0, .25); }
+.admin .btn-primary:hover:not(:disabled), .admin .btn-dark:hover:not(:disabled) { background: #2a2a2a; }
+.admin .btn-primary:disabled { background: #a3a3a3; border-color: #a3a3a3; box-shadow: none; }
+
+/* Nút phụ: trắng, viền nhạt, hover nền xám rất nhẹ (không đổi viền sang đen) */
+.admin .btn-ghost, .admin .btn-outline { background: #fff; color: #262626; border: 1px solid #e2e2e0; box-shadow: 0 1px 2px rgba(16, 16, 16, .05); }
+.admin .btn-ghost:hover:not(:disabled), .admin .btn-outline:hover:not(:disabled) { background: #f7f7f6; border-color: #d0d0ce; }
+.admin .btn-ghost svg { color: #525252; }
+.admin .btn-danger-ghost { background: #fff; color: #b42318; border: 1px solid #f3cfcb; box-shadow: 0 1px 2px rgba(16, 16, 16, .05); }
+.admin .btn-danger-ghost:hover:not(:disabled) { background: #fef3f2; border-color: #eaa9a2; }
+
+/* Nhóm nút liền khối (Nhập | Xuất | Kiểm kê) */
+.btn-group { display: inline-flex; align-items: stretch; background: #fff; border: 1px solid #e2e2e0; border-radius: 10px; box-shadow: 0 1px 2px rgba(16, 16, 16, .05); overflow: hidden; }
+.btn-group > button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #262626; cursor: pointer; transition: background .12s; white-space: nowrap; }
+.btn-group > button + button { border-left: 1px solid #ececea; }
+.btn-group > button:hover:not(:disabled) { background: #f7f7f6; }
+.btn-group > button:focus-visible { outline: 2px solid #171717; outline-offset: -2px; border-radius: 9px; }
+.btn-group > button:disabled { color: #b5b5b5; cursor: not-allowed; }
+.btn-group > button:disabled svg { color: inherit !important; }
+.btn-group .bg-in svg { color: #16a34a; }
+.btn-group .bg-out svg { color: #dc2626; }
+.btn-group .bg-set svg { color: #2563eb; }
+.inv-act { text-align: right; }
+
+/* Cụm nút biểu tượng trong bảng: gom vào một khung */
+.table-rich .row-actions, .inv-table .row-actions { display: inline-flex; gap: 2px; padding: 2px; background: #fff; border: 1px solid #ececea; border-radius: 10px; }
+.table-rich td:last-child { text-align: right; }
+.ibtn { width: 30px; height: 30px; border-radius: 8px; border: 0; color: #616161; }
+.ibtn:hover { background: #f3f3f2; border: 0; box-shadow: none; color: #171717; }
+.ibtn-danger:hover { background: #fef3f2; color: #b42318; border: 0; }
+.ibtn:focus-visible { outline: 2px solid #171717; outline-offset: 0; }
+
+/* Tab chuyển chế độ (Số lượng tồn / Lịch sử) dạng thanh trượt */
+.tabs-line { display: inline-flex; gap: 2px; padding: 3px; background: #ececea; border-radius: 12px; }
+.tabs-line button { border: 0; background: none; border-radius: 9px; padding: 0 14px; height: 34px; color: #525252; font-weight: 600; }
+.tabs-line button:hover { color: #171717; }
+.tabs-line button.is-active { background: #fff; color: #171717; border: 0; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 1px 1px rgba(0, 0, 0, .04); }
+.seg-block { background: #ececea; border: 0; padding: 3px; border-radius: 12px; gap: 2px; }
+.seg-block button { border: 0 !important; border-radius: 9px; background: none; color: #525252; font-weight: 600; height: 36px; }
+.seg-block button.is-active { background: #fff; color: #171717; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+
+/* Ô chọn trạng thái đơn: viền theo màu, mũi tên nhỏ */
+.admin .status-select { border: 1px solid transparent; font-weight: 600; cursor: pointer; }
+.admin .status-select:hover { filter: brightness(.97); }
+
+@media (max-width: 720px) {
+  .admin .btn { min-height: 42px; }
+  .admin-head-actions { width: 100%; }
+  .admin-head-actions .btn { flex: 1; }
+  .inv-act .btn-group { display: flex; width: 100%; }
+  .inv-act .btn-group > button { flex: 1; justify-content: center; height: 40px; }
+  .ibtn { width: 36px; height: 36px; }
+  .tabs-line { display: flex; }
+  .tabs-line button { flex: 1; justify-content: center; }
+}
+.admin .status-select { min-width: 136px; }
+.tabs-line button { white-space: nowrap; }
+@media (max-width: 720px) {
+  .tabs-line button { padding: 0 8px; font-size: 13.5px; gap: 6px; }
+  .table-rich td.num > b { margin-left: auto; }
+  .table-rich td.num > div { margin-left: 8px; }
+}

@@ -234,11 +234,11 @@ export default function Inventory() {
                             <tr key={v.id}>
                               <td className="inv-var"><b>{v.color}</b> / {v.size}{v.sku && <span className="tiny muted"> · {v.sku}</span>}</td>
                               <td><StockPill n={v.stock} low={LOW} /></td>
-                              <td>
-                                <div className="row-actions">
-                                  <button className="btn btn-ghost btn-sm" onClick={() => setAdjust({ v, mode: 'add' })}>{Ic.in} Nhập</button>
-                                  <button className="btn btn-ghost btn-sm" onClick={() => setAdjust({ v, mode: 'remove' })} disabled={v.stock <= 0}>{Ic.out} Xuất</button>
-                                  <button className="btn btn-ghost btn-sm" onClick={() => setAdjust({ v, mode: 'set' })}>{Ic.check} Kiểm kê</button>
+                              <td className="inv-act">
+                                <div className="btn-group" role="group" aria-label={`Điều chỉnh ${v.color} / ${v.size}`}>
+                                  <button className="bg-in" onClick={() => setAdjust({ v, mode: 'add' })}>{Ic.in}Nhập</button>
+                                  <button className="bg-out" onClick={() => setAdjust({ v, mode: 'remove' })} disabled={v.stock <= 0}>{Ic.out}Xuất</button>
+                                  <button className="bg-set" onClick={() => setAdjust({ v, mode: 'set' })}>{Ic.check}Kiểm kê</button>
                                 </div>
                               </td>
                             </tr>

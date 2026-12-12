@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { SHOP } from '../config'
@@ -46,6 +46,25 @@ export default function AdminLayout() {
   const loc = useLocation()
   useEffect(() => { setOpen(false) }, [loc.pathname])
 
+  // Trên điện thoại bảng hiển thị dạng thẻ: gắn tên cột vào từng ô để CSS in ra nhãn
+  const contentRef = useRef(null)
+  useEffect(() => {
+    const el = contentRef.current
+    if (!el) return
+    const label = () => {
+      el.querySelectorAll('table.table-rich').forEach((t) => {
+        const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim())
+        t.querySelectorAll('tbody tr').forEach((tr) => {
+          ;[...tr.children].forEach((td, i) => { if (td.dataset.label !== heads[i]) td.dataset.label = heads[i] || '' })
+        })
+      })
+    }
+    label()
+    const obs = new MutationObserver(label)
+    obs.observe(el, { childList: true, subtree: true })
+    return () => obs.disconnect()
+  }, [])
+
   const visible = (m) => (m.admin ? isAdmin : !m.perm || can(m.perm))
   const name = profile?.full_name || user?.email || ''
 
@@ -89,7 +108,7 @@ export default function AdminLayout() {
             <button className="hdr-icon" title="Đăng xuất" aria-label="Đăng xuất" onClick={async () => { await signOut(); nav('/admin/dang-nhap') }}>{I.logout}</button>
           </div>
         </header>
-        <div className="admin-content">
+        <div className="admin-content" ref={contentRef}>
           <Outlet />
         </div>
       </div>

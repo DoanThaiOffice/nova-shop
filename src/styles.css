@@ -1004,3 +1004,30 @@ a .stock-pill:hover { filter: brightness(.97); }
   .promote-bar .btn { flex: 1 1 100%; }
   .cell-clip { max-width: 200px; }
 }
+/* Bảng quản trị dạng thẻ trên điện thoại */
+@media (max-width: 720px) {
+  .admin .card.table-wrap:has(.table-rich) { overflow: visible; background: none; border: 0; box-shadow: none; }
+  .table-rich, .table-rich tbody, .table-rich tr, .table-rich td { display: block; width: 100%; }
+  .table-rich thead { display: none; }
+  .table-rich tbody { display: flex; flex-direction: column; gap: 8px; }
+  .table-rich tbody tr { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .table-rich tbody tr:hover { background: #fff; }
+  .table-rich td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0 !important; border: 0 !important; text-align: right; min-width: 0; }
+  .table-rich td::before { content: attr(data-label); flex: none; font-size: 12.5px; color: var(--mute); text-align: left; }
+  .table-rich td.num, .table-rich td.center { text-align: right; justify-content: space-between; }
+  /* Ô đầu tiên: tiêu đề thẻ, không nhãn */
+  .table-rich td:first-child { justify-content: flex-start; text-align: left; padding: 0 44px 8px 0 !important; margin-bottom: 4px; border-bottom: 1px solid #f0f0f0 !important; }
+  .table-rich td:first-child::before { display: none; }
+  .table-rich td[data-label=""]::before { display: none; }
+  /* Ô thao tác: góc phải trên */
+  .table-rich td:last-child:has(.row-actions) { position: absolute; top: 8px; right: 8px; width: auto; padding: 0 !important; }
+  .table-rich td:last-child .row-actions { gap: 0; }
+  .table-rich .cell-product, .table-rich .cell-person { min-width: 0; }
+  .table-rich .cell-clip { max-width: 60vw; }
+  .table-rich .perm-tags { justify-content: flex-end; }
+  .table-rich td > div:not(.row-actions):not(.cell-product):not(.cell-person) { text-align: right; }
+  .table-rich tr.is-muted td > *:not(.row-actions):not(input) { opacity: .6; }
+  /* Thẻ có nhiều nút thao tác (nhân viên): xuống hàng riêng */
+  .table-rich td:last-child:has(.row-actions .ibtn:nth-child(3)) { position: static; justify-content: flex-end; border-top: 1px solid #f0f0f0 !important; margin-top: 6px; padding-top: 8px !important; }
+  .table-rich td:first-child:has(~ td:last-child .row-actions .ibtn:nth-child(3)) { padding-right: 0 !important; }
+}

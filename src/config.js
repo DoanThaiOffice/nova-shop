@@ -4,8 +4,8 @@
 
 // Lấy ở Supabase Dashboard -> Project Settings -> API
 // (anon key được phép để công khai, dữ liệu đã được bảo vệ bằng phân quyền trong database)
-export const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co'
-export const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY'
+export const SUPABASE_URL = 'https://luudvqftzjlkpjecrhgq.supabase.co'
+export const SUPABASE_ANON_KEY = 'sb_publishable_80y163ERjBI-VyIhMAkGAQ_KtXLkICS'
 
 export const SHOP = {
   name: 'NOVA',

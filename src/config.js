@@ -13,6 +13,7 @@ export const SHOP = {
   hotline: '1900 0000',
   email: 'hotro@nova.vn',
   address: '123 Đường ABC, Quận 1, TP. Hồ Chí Minh',
+  otpLength: 8, // phải khớp Supabase → Authentication → Sign In / Providers → Email → OTP length
   freeShipFrom: 500000, // phải khớp với hàm place_order trong schema.sql
   shippingFee: 30000,
   announcements: ['Miễn phí giao hàng cho đơn từ 500.000đ', 'Đổi trả miễn phí trong 60 ngày', 'Thanh toán khi nhận hàng'],

@@ -5,6 +5,7 @@ import { useToast } from '../lib/toast'
 import { dateOnly } from '../lib/format'
 import { PERMISSIONS, DEFAULT_STAFF_PERMISSIONS } from '../config'
 import { Spinner, Modal, Field } from '../components/UI'
+import { PasswordInput } from '../components/AuthInputs'
 
 const ROLE_LABEL = { admin: 'Quản trị viên', staff: 'Nhân viên', customer: 'Khách hàng' }
 
@@ -178,7 +179,7 @@ export default function Staff() {
           <form className="stack" onSubmit={submitCreate}>
             <Field label="Họ tên"><input required value={create.full_name} onChange={(e) => setCreate({ ...create, full_name: e.target.value })} /></Field>
             <Field label="Email đăng nhập"><input type="email" required value={create.email} onChange={(e) => setCreate({ ...create, email: e.target.value })} /></Field>
-            <Field label="Mật khẩu ban đầu"><input required minLength={6} value={create.password} onChange={(e) => setCreate({ ...create, password: e.target.value })} /></Field>
+            <PasswordInput label="Mật khẩu ban đầu" required minLength={6} value={create.password} onChange={(e) => setCreate({ ...create, password: e.target.value })} autoComplete="new-password" strength />
             <Field label="Số điện thoại"><input value={create.phone} onChange={(e) => setCreate({ ...create, phone: e.target.value })} /></Field>
             <Field label="Vai trò">
               <select value={create.role} onChange={(e) => setCreate({ ...create, role: e.target.value })}>
@@ -198,7 +199,7 @@ export default function Staff() {
         <Modal title={`Đặt mật khẩu mới: ${pwFor.email}`} onClose={() => setPwFor(null)}>
           <form className="stack" onSubmit={setPassword}>
             <p className="small muted">Dùng khi nhân viên quên mật khẩu. Sau khi đặt, báo mật khẩu mới cho nhân viên và nhắc họ tự đổi lại trong trang Tài khoản.</p>
-            <Field label="Mật khẩu mới"><input required minLength={6} value={pwFor.password} onChange={(e) => setPwFor({ ...pwFor, password: e.target.value })} /></Field>
+            <PasswordInput label="Mật khẩu mới" required minLength={6} value={pwFor.password} onChange={(e) => setPwFor({ ...pwFor, password: e.target.value })} autoComplete="new-password" strength />
             <button className="btn btn-primary">Đặt mật khẩu</button>
           </form>
         </Modal>

@@ -27,7 +27,7 @@ export default function Coupons() {
   const [rows, setRows] = useState(null)
   const [edit, setEdit] = useState(null)
 
-  const load = () => supabase.from('coupons').select('*').order('created_at', { ascending: false }).then(({ data }) => setRows(data || []))
+  const load = () => supabase.from('coupons').select('*').order('created_at', { ascending: false }).order('id', { ascending: false }).then(({ data }) => setRows(data || []))
   useEffect(() => { load() }, [])
 
   const save = async (e) => {
@@ -57,10 +57,12 @@ export default function Coupons() {
     load()
   }
 
+  // Đổi ngay tại chỗ, không tải lại danh sách (tránh dòng bị nhảy)
   const toggle = async (c) => {
+    setRows((rs) => rs.map((x) => (x.id === c.id ? { ...x, is_active: !c.is_active } : x)))
     const { error } = await supabase.from('coupons').update({ is_active: !c.is_active }).eq('id', c.id)
-    if (error) return toast(errMsg(error), 'error')
-    load()
+    if (error) { toast(errMsg(error), 'error'); load(); return }
+    toast(c.is_active ? `Đã tắt mã ${c.code}` : `Đã bật mã ${c.code}`)
   }
 
   const remove = async (c) => {

@@ -13,15 +13,15 @@ export default function AdminReviews() {
   const [filter, setFilter] = useState('all')
 
   const load = () =>
-    supabase.from('reviews').select('*, products(name, slug)').order('created_at', { ascending: false })
+    supabase.from('reviews').select('*, products(name, slug)').order('created_at', { ascending: false }).order('id', { ascending: false })
       .then(({ data }) => setRows(data || []))
   useEffect(() => { load() }, [])
 
   const toggle = async (r) => {
+    setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, is_visible: !r.is_visible } : x)))
     const { error } = await supabase.from('reviews').update({ is_visible: !r.is_visible }).eq('id', r.id)
-    if (error) return toast(errMsg(error), 'error')
+    if (error) { toast(errMsg(error), 'error'); load(); return }
     toast(r.is_visible ? 'Đã ẩn đánh giá' : 'Đã hiện đánh giá')
-    load()
   }
   const remove = async (r) => {
     if (!confirm('Xóa vĩnh viễn đánh giá này?')) return

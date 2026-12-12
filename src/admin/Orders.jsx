@@ -25,7 +25,7 @@ export default function Orders() {
   const load = async () => {
     setRows(null)
     let query = supabase.from('orders').select('id, code, customer_name, phone, status, total, created_at, payment_method', { count: 'exact' })
-      .order('created_at', { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1)
+      .order('created_at', { ascending: false }).order('id', { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1)
     if (status) query = query.eq('status', status)
     const term = params.get('q')
     if (term) query = query.or(`code.ilike.%${term}%,customer_name.ilike.%${term}%,phone.ilike.%${term}%`)
@@ -59,10 +59,12 @@ export default function Orders() {
   }
 
   const quickStatus = async (id, s) => {
+    const prev = rows.find((o) => o.id === id)?.status
+    setRows((rs) => rs.map((o) => (o.id === id ? { ...o, status: s } : o)))
     const { error } = await supabase.from('orders').update({ status: s }).eq('id', id)
-    if (error) return toast(errMsg(error), 'error')
-    toast('Đã cập nhật trạng thái')
-    load()
+    if (error) { toast(errMsg(error), 'error'); load(); return }
+    toast(`Đã chuyển sang "${ORDER_STATUS[s].label}"`)
+    setCounts((c) => ({ ...c, [prev]: Math.max(0, (c[prev] || 0) - 1), [s]: (c[s] || 0) + 1 }))
   }
 
   const remove = async (o) => {

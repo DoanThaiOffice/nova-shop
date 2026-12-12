@@ -46,7 +46,7 @@ export default function Staff() {
   const [promote, setPromote] = useState('')
 
   const load = () =>
-    supabase.from('profiles').select('*').in('role', ['staff', 'admin']).order('role').order('created_at')
+    supabase.from('profiles').select('*').in('role', ['staff', 'admin']).order('role').order('created_at').order('id')
       .then(({ data }) => setRows(data || []))
   useEffect(() => { load() }, [])
 

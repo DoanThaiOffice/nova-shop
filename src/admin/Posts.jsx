@@ -14,7 +14,7 @@ export default function Posts() {
   const [rows, setRows] = useState(null)
   const [edit, setEdit] = useState(null)
 
-  const load = () => supabase.from('posts').select('*').order('created_at', { ascending: false }).then(({ data }) => setRows(data || []))
+  const load = () => supabase.from('posts').select('*').order('created_at', { ascending: false }).order('id', { ascending: false }).then(({ data }) => setRows(data || []))
   useEffect(() => { load() }, [])
 
   const save = async (e) => {
@@ -38,9 +38,9 @@ export default function Posts() {
   }
 
   const togglePublish = async (p) => {
+    setRows((rs) => rs.map((x) => (x.id === p.id ? { ...x, is_published: !p.is_published } : x)))
     const { error } = await supabase.from('posts').update({ is_published: !p.is_published }).eq('id', p.id)
-    if (error) return toast(errMsg(error), 'error')
-    load()
+    if (error) { toast(errMsg(error), 'error'); load() }
   }
 
   const onFile = async (e) => {

@@ -14,7 +14,7 @@ export default function Customers() {
 
   useEffect(() => {
     supabase.from('profiles').select('id, email, full_name, phone, address, created_at').eq('role', 'customer')
-      .order('created_at', { ascending: false }).then(({ data }) => setRows(data || []))
+      .order('created_at', { ascending: false }).order('id').then(({ data }) => setRows(data || []))
     if (can('orders.view')) {
       supabase.from('orders').select('user_id, total, status').neq('status', 'cancelled').then(({ data }) => {
         const s = {}

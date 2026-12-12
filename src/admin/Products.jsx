@@ -19,7 +19,7 @@ export default function Products() {
 
   const load = () =>
     supabase.from('products').select('id, name, slug, price, compare_price, images, is_active, is_featured, category_id, categories(name), product_variants(id, color, size, stock)')
-      .order('created_at', { ascending: false })
+      .order('created_at', { ascending: false }).order('id', { ascending: false })
       .then(({ data }) => setRows(data || []))
 
   useEffect(() => {

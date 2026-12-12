@@ -956,3 +956,29 @@ a .stock-pill:hover { filter: brightness(.97); }
   .admin .toolbar { align-items: stretch; justify-content: flex-start; }
   .admin .toolbar .searchbox, .admin .toolbar select { width: 100%; max-width: none; flex: 1 1 100%; }
 }
+/* Tồn kho: nhóm thu gọn */
+.inv-groups { gap: 8px; }
+.inv-group-head { padding: 0; border-bottom: 0; background: #fff; }
+.inv-group.is-open .inv-group-head { border-bottom: 1px solid var(--line); background: #fcfcfb; }
+.inv-toggle { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.inv-toggle:hover { background: #fafaf9; }
+.inv-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 12px; }
+.inv-toggle .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.inv-toggle .grow .tiny { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-sum { display: flex; align-items: center; gap: 8px; flex: none; }
+.inv-total { display: flex; flex-direction: column; align-items: flex-end; min-width: 72px; line-height: 1.2; }
+.inv-total b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.inv-chev { flex: none; color: var(--mute); transition: transform .2s; }
+.inv-group.is-open .inv-chev { transform: rotate(180deg); }
+.inv-foot td { padding: 10px 16px !important; background: #fcfcfb; }
+.inv-foot a { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 960px) {
+  .inv-toggle { flex-wrap: wrap; }
+  .inv-toggle .grow { flex: 1 1 calc(100% - 100px); }
+  .inv-sum { order: 3; width: 100%; padding-left: 56px; }
+  .inv-total { flex-direction: row; gap: 4px; align-items: baseline; margin-left: auto; }
+  .inv-table tr.inv-foot { display: block; }
+  .admin .toolbar .btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .inv-chev { transition: none; } }
+.inv-total span { white-space: nowrap; }

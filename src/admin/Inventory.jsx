@@ -130,6 +130,8 @@ export default function Inventory() {
   const [q, setQ] = useState(params.get('q') || '')
   const [filter, setFilter] = useState('all')
   const [adjust, setAdjust] = useState(null)
+  const [open, setOpen] = useState(() => new Set())
+  const toggleOpen = (id) => setOpen((o) => { const n = new Set(o); n.has(id) ? n.delete(id) : n.add(id); return n })
   const tab = params.get('tab') === 'lich-su' ? 'history' : 'stock'
 
   const load = () =>
@@ -162,6 +164,8 @@ export default function Inventory() {
     return [...m.values()]
   }, [flat, q, filter])
 
+  const autoOpen = !!q.trim() || filter !== 'all'
+  const allOpen = groups.length > 0 && groups.every((g) => open.has(g.id))
   const setTab = (t) => { const n = new URLSearchParams(params); t === 'history' ? n.set('tab', 'lich-su') : n.delete('tab'); setParams(n) }
 
   return (
@@ -193,38 +197,56 @@ export default function Inventory() {
               <option value="low">Sắp hết (dưới {LOW})</option>
               <option value="out">Hết hàng</option>
             </select>
+            {!autoOpen && groups.length > 0 && (
+              <button type="button" className="btn btn-ghost" onClick={() => setOpen(allOpen ? new Set() : new Set(groups.map((g) => g.id)))}>{allOpen ? 'Thu gọn tất cả' : 'Mở tất cả'}</button>
+            )}
           </div>
           {rows === null ? <Spinner /> : groups.length === 0 ? <Empty title="Không có phân loại phù hợp" /> : (
             <div className="inv-groups">
               {groups.map((g) => {
                 const total = g.items.reduce((s, v) => s + v.stock, 0)
+                const low = g.items.filter((v) => v.stock > 0 && v.stock < LOW).length
+                const out = g.items.filter((v) => v.stock <= 0).length
+                const colors = [...new Set(g.items.map((v) => v.color))]
+                const sizes = [...new Set(g.items.map((v) => v.size))]
+                const isOpen = autoOpen || open.has(g.id)
                 return (
-                  <section key={g.id} className="inv-group">
-                    <header className="inv-group-head">
-                      <ProductImage src={g.image} name={g.name} className="cell-thumb" w={120} />
-                      <div className="grow">
-                        <b>{g.name}</b>
-                        <div className="tiny muted">{g.items.length} phân loại · tổng {total} sản phẩm</div>
-                      </div>
-                      <Link to={`/admin/san-pham/${g.id}`} className="btn btn-ghost btn-sm">{Ic.edit} Sửa sản phẩm</Link>
-                    </header>
-                    <table className="table inv-table">
-                      <tbody>
-                        {g.items.map((v) => (
-                          <tr key={v.id}>
-                            <td className="inv-var"><b>{v.color}</b> / {v.size}{v.sku && <span className="tiny muted"> · {v.sku}</span>}</td>
-                            <td><StockPill n={v.stock} low={LOW} /></td>
-                            <td>
-                              <div className="row-actions">
-                                <button className="btn btn-ghost btn-sm" onClick={() => setAdjust({ v, mode: 'add' })}>{Ic.in} Nhập</button>
-                                <button className="btn btn-ghost btn-sm" onClick={() => setAdjust({ v, mode: 'remove' })} disabled={v.stock <= 0}>{Ic.out} Xuất</button>
-                                <button className="btn btn-ghost btn-sm" onClick={() => setAdjust({ v, mode: 'set' })}>{Ic.check} Kiểm kê</button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <section key={g.id} className={`inv-group ${isOpen ? 'is-open' : ''}`}>
+                    <div className="inv-group-head">
+                      <button type="button" className="inv-toggle" onClick={() => toggleOpen(g.id)} aria-expanded={isOpen}>
+                        <ProductImage src={g.image} name={g.name} className="cell-thumb" w={120} />
+                        <span className="grow">
+                          <b>{g.name}</b>
+                          <span className="tiny muted">{colors.length} màu ({colors.join(', ')}) · size {sizes.join(', ')}</span>
+                        </span>
+                        <span className="inv-sum">
+                          {out > 0 && <span className="stock-pill out"><b>{out}</b><span className="stock-text">hết hàng</span></span>}
+                          {low > 0 && <span className="stock-pill low"><b>{low}</b><span className="stock-text">sắp hết</span></span>}
+                          <span className="inv-total"><b>{total.toLocaleString('vi-VN')}</b><span className="tiny muted">sản phẩm</span></span>
+                        </span>
+                        <svg className="inv-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                      </button>
+                    </div>
+                    {isOpen && (
+                      <table className="table inv-table">
+                        <tbody>
+                          {g.items.map((v) => (
+                            <tr key={v.id}>
+                              <td className="inv-var"><b>{v.color}</b> / {v.size}{v.sku && <span className="tiny muted"> · {v.sku}</span>}</td>
+                              <td><StockPill n={v.stock} low={LOW} /></td>
+                              <td>
+                                <div className="row-actions">
+                                  <button className="btn btn-ghost btn-sm" onClick={() => setAdjust({ v, mode: 'add' })}>{Ic.in} Nhập</button>
+                                  <button className="btn btn-ghost btn-sm" onClick={() => setAdjust({ v, mode: 'remove' })} disabled={v.stock <= 0}>{Ic.out} Xuất</button>
+                                  <button className="btn btn-ghost btn-sm" onClick={() => setAdjust({ v, mode: 'set' })}>{Ic.check} Kiểm kê</button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                          <tr className="inv-foot"><td colSpan={3}><Link to={`/admin/san-pham/${g.id}`} className="link small">{Ic.edit} Sửa sản phẩm, thêm màu hoặc size</Link></td></tr>
+                        </tbody>
+                      </table>
+                    )}
                   </section>
                 )
               })}

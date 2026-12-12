@@ -183,9 +183,9 @@ export default function ProductForm() {
                 <tbody>
                   {variants.map((v, i) => (
                     <tr key={v.id || `n${i}`}>
-                      <td><input value={v.color} onChange={(e) => setVar(i, 'color', e.target.value)} /></td>
-                      <td><input value={v.size} onChange={(e) => setVar(i, 'size', e.target.value)} className="w-80" /></td>
-                      <td><input value={v.sku || ''} onChange={(e) => setVar(i, 'sku', e.target.value)} placeholder="Không bắt buộc" /></td>
+                      <td><input aria-label={`Màu phân loại ${i + 1}`} value={v.color} onChange={(e) => setVar(i, 'color', e.target.value)} /></td>
+                      <td><input aria-label={`Size phân loại ${i + 1}`} value={v.size} onChange={(e) => setVar(i, 'size', e.target.value)} className="w-80" /></td>
+                      <td><input aria-label={`Mã SKU phân loại ${i + 1}`} value={v.sku || ''} onChange={(e) => setVar(i, 'sku', e.target.value)} placeholder="Không bắt buộc" /></td>
                       <td>{v.id ? <StockPill n={v.stock} /> : <span className="tiny muted">Mới, tồn kho 0</span>}</td>
                       <td><button type="button" className="ibtn ibtn-danger" onClick={() => delVar(i)} title="Xóa phân loại" aria-label="Xóa phân loại">{Ic.trash}</button></td>
                     </tr>

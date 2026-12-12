@@ -97,6 +97,7 @@ export default function Home() {
 
   return (
     <>
+      <h1 className="sr-only">NOVA, thời trang mặc mỗi ngày</h1>
       <Hero />
 
       <section className="perks">

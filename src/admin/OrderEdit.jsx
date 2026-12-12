@@ -169,7 +169,7 @@ export default function OrderEdit() {
                     <div className="tiny muted">{i.color} / {i.size} · {vnd(i.price)}</div>
                   </div>
                   {editable ? (
-                    <input className="qty-mini" type="number" min={1} defaultValue={i.quantity}
+                    <input className="qty-mini" aria-label={`Số lượng ${i.product_name}`} type="number" min={1} defaultValue={i.quantity}
                       onBlur={(e) => Number(e.target.value) !== i.quantity && setQty(i, Number(e.target.value))} />
                   ) : <span>× {i.quantity}</span>}
                   <b className="w-amount">{vnd(i.price * i.quantity)}</b>

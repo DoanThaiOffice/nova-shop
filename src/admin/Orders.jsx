@@ -112,7 +112,7 @@ export default function Orders() {
                   <td><span className={`pay-tag ${o.payment_method === 'bank' ? 'bank' : ''}`}>{o.payment_method === 'bank' ? 'Chuyển khoản' : 'COD'}</span></td>
                   <td>
                     {can('orders.edit') ? (
-                      <select className={`status-select st-${o.status}`} value={o.status} onChange={(e) => quickStatus(o.id, e.target.value)}>
+                      <select aria-label={`Trạng thái đơn ${o.code}`} className={`status-select st-${o.status}`} value={o.status} onChange={(e) => quickStatus(o.id, e.target.value)}>
                         {Object.entries(ORDER_STATUS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
                       </select>
                     ) : <StatusBadge status={o.status} />}

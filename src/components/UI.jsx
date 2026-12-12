@@ -59,6 +59,7 @@ export function QtyInput({ value, onChange, max = 99 }) {
     <div className="qty">
       <button type="button" onClick={() => onChange(Math.max(1, value - 1))} aria-label="Giảm">−</button>
       <input
+        aria-label="Số lượng"
         type="number"
         value={value}
         min={1}

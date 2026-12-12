@@ -58,7 +58,8 @@ Nhân viên mới được cấp mặc định: xem đơn, cập nhật đơn, q
 ### Bước 2: Tạo database
 1. Trong Supabase: **SQL Editor** → **New query**.
 2. Mở file `supabase/schema.sql`, copy toàn bộ, dán vào rồi bấm **Run**.
-3. Tạo query mới, dán file `supabase/seed.sql` (dữ liệu mẫu) rồi bấm **Run**.
+3. Tạo query mới, dán file `supabase/grants.sql` (cấp quyền cho web đọc/ghi bảng) rồi bấm **Run**.
+4. Tạo query mới, dán file `supabase/seed.sql` (dữ liệu mẫu) rồi bấm **Run**.
 
 ### Bước 3: Điền khóa kết nối
 1. Supabase: **Project Settings** → **API** (hoặc **Data API**), copy **Project URL** và khóa **anon public**.

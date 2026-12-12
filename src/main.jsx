@@ -14,7 +14,9 @@ async function start() {
   const hash = window.location.hash
   if (hash.includes('access_token') || hash.includes('error_description')) {
     await supabase.auth.getSession()
-    window.location.hash = hash.includes('type=recovery') ? '#/dat-lai-mat-khau' : '#/tai-khoan'
+    const back = sessionStorage.getItem('nova_after_login')
+    sessionStorage.removeItem('nova_after_login')
+    window.location.hash = hash.includes('type=recovery') ? '#/dat-lai-mat-khau' : `#${back || '/tai-khoan'}`
   }
 
   ReactDOM.createRoot(document.getElementById('root')).render(

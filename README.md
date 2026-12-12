@@ -109,6 +109,17 @@ Bước này giúp link xác nhận email và link đặt lại mật khẩu m�
 
 ---
 
+### Bước 9 (tùy chọn): Đăng nhập bằng Google
+1. Vào https://console.cloud.google.com → tạo project (hoặc chọn project có sẵn).
+2. **APIs & Services → OAuth consent screen**: chọn **External**, điền tên app, email hỗ trợ → lưu.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID** → loại **Web application**.
+   - **Authorized JavaScript origins:** `https://<ten-github>.github.io`
+   - **Authorized redirect URIs:** `https://<project-id>.supabase.co/auth/v1/callback`
+4. Copy **Client ID** và **Client secret**.
+5. Supabase → **Authentication → Sign In / Providers → Google** → bật, dán Client ID + Client secret → **Save**.
+
+Nhân viên đăng nhập Google bằng đúng email đã được cấp quyền sẽ vào được trang quản trị.
+
 ## Tùy chỉnh
 - Tên shop, hotline, địa chỉ, phí ship: `src/config.js`
 - Banner trang chủ, thông báo chạy trên đầu trang: `BANNERS` và `SHOP.announcements` trong `src/config.js`

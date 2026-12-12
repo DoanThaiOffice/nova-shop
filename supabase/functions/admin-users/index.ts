@@ -19,16 +19,25 @@ Deno.serve(async (req) => {
 
   try {
     const url = Deno.env.get('SUPABASE_URL')!
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    // Project mới dùng khóa dạng sb_secret_... (SUPABASE_SECRET_KEYS là JSON {"default": "..."});
+    // project cũ dùng SUPABASE_SERVICE_ROLE_KEY
+    const pick = (name: string) => {
+      try {
+        const o = JSON.parse(Deno.env.get(name) ?? '{}')
+        return o.default ?? Object.values(o)[0]
+      } catch {
+        return undefined
+      }
+    }
+    const serviceKey = (pick('SUPABASE_SECRET_KEYS') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')) as string
+    if (!serviceKey) return json({ error: 'Không tìm thấy secret key của project' }, 500)
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
-    // 1. Xác định người gọi
-    const authHeader = req.headers.get('Authorization') ?? ''
-    const userClient = createClient(url, anonKey, { global: { headers: { Authorization: authHeader } } })
-    const { data: { user } } = await userClient.auth.getUser()
+    // 1. Xác định người gọi từ token đăng nhập
+    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+    const { data: { user } } = await admin.auth.getUser(token)
     if (!user) return json({ error: 'Chưa đăng nhập' }, 401)
 
-    const admin = createClient(url, serviceKey)
     const { data: me } = await admin.from('profiles').select('role, is_active').eq('id', user.id).single()
     if (!me || me.role !== 'admin' || !me.is_active) return json({ error: 'Chỉ admin mới được thực hiện' }, 403)
 

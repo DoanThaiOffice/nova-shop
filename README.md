@@ -80,6 +80,7 @@ Nhân viên mới được cấp mặc định: xem đơn, cập nhật đơn, q
 1. Supabase: **Edge Functions** → **Deploy a new function** → **Via Editor**.
 2. Đặt tên function chính xác là `admin-users`.
 3. Xóa code mẫu, dán toàn bộ `supabase/functions/admin-users/index.ts`, bấm **Deploy**.
+4. Vào function vừa tạo → **Details** (Settings) → **tắt "Verify JWT with legacy secret"** → **Save**. Function tự kiểm tra người gọi có phải admin không, nên tắt mục này vẫn an toàn.
 
 Nếu chưa cài bước này, admin vẫn nâng được khách hàng đã đăng ký thành nhân viên và gửi email đặt lại mật khẩu. Chỉ có tạo tài khoản mới, đặt mật khẩu trực tiếp và xóa tài khoản là cần bước này.
 

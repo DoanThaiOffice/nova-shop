@@ -44,6 +44,7 @@ function Header({ categories }) {
   const closeTimer = useRef()
 
   useEffect(() => { setMobile(false); setMega(false); setSearchOpen(false) }, [loc.pathname, loc.search])
+  useEffect(() => { document.body.classList.toggle('drawer-open', mobile); return () => document.body.classList.remove('drawer-open') }, [mobile])
 
   const search = (e) => {
     e.preventDefault()
@@ -118,26 +119,75 @@ function Header({ categories }) {
 
       {mobile && (
         <div className="drawer-backdrop" onMouseDown={() => setMobile(false)}>
-          <aside className="drawer drawer-left" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="drawer-head">
-              <span className="brand brand-sm">{SHOP.name}</span>
-              <button className="hdr-icon" onClick={() => setMobile(false)} aria-label="Đóng menu">{Icon.close}</button>
+          <aside className="drawer drawer-left mdrawer" onMouseDown={(e) => e.stopPropagation()} aria-label="Menu">
+            <div className="mdrawer-head">
+              <Link to="/" className="brand brand-sm" onClick={() => setMobile(false)}>{SHOP.name}</Link>
+              <button className="mdrawer-close" onClick={() => setMobile(false)} aria-label="Đóng menu">{Icon.close}</button>
             </div>
-            <nav className="mnav">
-              <Link to="/san-pham">Tất cả sản phẩm</Link>
-              {categories.map((c) => (
-                <Link key={c.id} to={`/danh-muc/${c.slug}`} className="mnav-cat">
-                  {c.image_url && <img src={img(c.image_url, 160)} alt="" />}
-                  {c.name}
+
+            <div className="mdrawer-body">
+              <form className="mdrawer-search" onSubmit={search} role="search">
+                {Icon.search}
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm áo thun, quần short..." aria-label="Tìm sản phẩm" />
+              </form>
+
+              {user ? (
+                <Link to="/tai-khoan" className="mdrawer-account" onClick={() => setMobile(false)}>
+                  <span className="mdrawer-avatar">{(profile?.full_name || user.email || '?').trim().split(' ').pop()[0]}</span>
+                  <span className="grow"><b>Chào, {profile?.full_name?.trim().split(' ').pop() || 'bạn'}</b><span>Đơn hàng và tài khoản của tôi</span></span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
                 </Link>
-              ))}
-              <Link to="/hang-moi">Hàng mới</Link>
-              <Link to="/uu-dai" className="text-sale">Ưu đãi</Link>
-              <Link to="/bang-tin">Bảng tin</Link>
-              <Link to="/yeu-thich">Sản phẩm yêu thích ({wish.size})</Link>
-              <Link to={user ? '/tai-khoan' : '/dang-nhap'}>{user ? 'Tài khoản của tôi' : 'Đăng nhập / Đăng ký'}</Link>
-              {isStaff && <Link to="/admin">Trang quản trị</Link>}
-            </nav>
+              ) : (
+                <div className="mdrawer-auth">
+                  <Link to="/dang-nhap" className="btn btn-primary" onClick={() => setMobile(false)}>Đăng nhập</Link>
+                  <Link to="/dang-ky" className="btn btn-ghost" onClick={() => setMobile(false)}>Đăng ký</Link>
+                </div>
+              )}
+
+              <div className="mdrawer-quick">
+                <Link to="/hang-moi" onClick={() => setMobile(false)}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z" /></svg>
+                  Hàng mới
+                </Link>
+                <Link to="/uu-dai" className="is-sale" onClick={() => setMobile(false)}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+                  Ưu đãi
+                </Link>
+                <Link to="/yeu-thich" onClick={() => setMobile(false)}>
+                  {Icon.heart}
+                  Yêu thích{wish.size > 0 && <span className="mdrawer-badge">{wish.size}</span>}
+                </Link>
+              </div>
+
+              <div className="mdrawer-section">
+                <div className="mdrawer-title">
+                  <span>Danh mục</span>
+                  <Link to="/san-pham" onClick={() => setMobile(false)}>Xem tất cả</Link>
+                </div>
+                <div className="mdrawer-cats">
+                  {categories.map((c) => (
+                    <Link key={c.id} to={`/danh-muc/${c.slug}`} className="mdrawer-cat" onClick={() => setMobile(false)}>
+                      <span className="mdrawer-cat-img">{c.image_url ? <img src={img(c.image_url, 300)} alt="" loading="lazy" /> : <b>{c.name[0]}</b>}</span>
+                      <span>{c.name}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <nav className="mdrawer-links" aria-label="Liên kết khác">
+                <Link to="/bang-tin" onClick={() => setMobile(false)}>Bảng tin</Link>
+                {user && <Link to="/tai-khoan" onClick={() => setMobile(false)}>Đơn hàng của tôi</Link>}
+                {isStaff && <Link to="/admin" onClick={() => setMobile(false)}>Trang quản trị</Link>}
+              </nav>
+            </div>
+
+            <div className="mdrawer-foot">
+              <a href={`tel:${SHOP.hotline.replace(/\s/g, '')}`} className="mdrawer-hotline">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>
+                <span><b>{SHOP.hotline}</b><span>Hỗ trợ {SHOP.hours || '8:00 – 22:00'}</span></span>
+              </a>
+              <p>Miễn phí giao hàng từ {(SHOP.freeShipFrom / 1000).toLocaleString('vi-VN')}K, đổi trả {SHOP.returnDays || 60} ngày</p>
+            </div>
           </aside>
         </div>
       )}
@@ -147,6 +197,7 @@ function Header({ categories }) {
 
 function CartDrawer() {
   const { items, open, setOpen, update, remove, subtotal } = useCart()
+  useEffect(() => { if (open) document.body.classList.add('drawer-open'); else if (!document.querySelector('.mdrawer')) document.body.classList.remove('drawer-open') }, [open])
   const nav = useNavigate()
   if (!open) return null
   const left = SHOP.freeShipFrom - subtotal

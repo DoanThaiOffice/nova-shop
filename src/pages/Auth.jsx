@@ -117,9 +117,9 @@ export function Login({ admin }) {
         : <>Chưa có tài khoản? <Link to={`/dang-ky${params.get('next') ? `?next=${params.get('next')}` : ''}`} className="link">Tạo tài khoản</Link></>}>
       <GoogleButton next={next} />
       <form onSubmit={submit} className="stack" noValidate>
-        <Field label="Email"><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="ban@email.com" /></Field>
+        <Field label="Email"><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="Nhập email" /></Field>
         <div>
-          <PasswordInput label="Mật khẩu" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput label="Mật khẩu" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nhập mật khẩu"/>
           <div className="auth-row"><Link to="/quen-mat-khau" className="link small">Quên mật khẩu?</Link></div>
         </div>
         {err && <div className="alert alert-error" role="alert">{err}</div>}

@@ -10,8 +10,8 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_80y163ERjBI-VyIhMAkGAQ_KtXLkICS
 export const SHOP = {
   name: 'NOVA',
   slogan: 'Mặc đẹp mỗi ngày, không cần nghĩ nhiều',
-  hotline: '1900 0000',
-  email: 'hotro@nova.vn',
+  hotline: '090*********',
+  email: 'support@nova.com.vn',
   address: '123 Đường ABC, Quận 1, TP. Hồ Chí Minh',
   otpLength: 8, // phải khớp Supabase → Authentication → Sign In / Providers → Email → OTP length
   freeShipFrom: 500000, // phải khớp với hàm place_order trong schema.sql
